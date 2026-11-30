@@ -30,7 +30,7 @@ selbst gemacht.
 | Unity-Editor ließ sich nicht per Kommandozeile installieren | Unity Hub 4 hat die alte Headless-Installation entfernt | Installation über den Hub-Link `unityhub://6000.3.29f1/…` bzw. die neue `unity`-CLI | Tool-Doku ändert sich schnell; Versionen festhalten |
 | Projekt konnte vor der Editor-Installation nicht kompiliert werden | Unity braucht Login + Lizenz | Projektdateien zuerst „von Hand“ geschrieben, Kompilieren nach Installation per `Tools/unity-batch.sh` | Setup in Schritte ohne/mit Account-Zugang trennen |
 | Freigabe-Abfrage für Bildschirmsteuerung lief ab | niemand am Mac | Arbeit über das Terminal fortgesetzt, Abfrage später erneut | Mensch-in-der-Schleife-Schritte bündeln |
-| Versehentlich zweite Unity-Version (6000.6.11f1 + WebGL + Doku, > 6 GB) im Download | Hub bietet mehrere Versionen an | Download abgebrochen, Reste gelöscht; im Team **eine** festgelegte Version | Unity-Version im Repo festschreiben (`ProjectSettings/ProjectVersion.txt`) |
+| Versehentlich zweite Unity-Version (6000.6.11f1 + WebGL + Doku, > 6 GB) im Download | Hub bietet mehrere Versionen an | Download abgebrochen, Reste werden nach der Installation gelöscht; im Team **eine** festgelegte Version | Unity-Version im Repo festschreiben (`ProjectSettings/ProjectVersion.txt`) |
 | GitHub oder Unity Version Control? | beide möglich | GitHub + LFS gewählt (siehe `entscheidungen.md`, E-004) | |
 
 **Offen:** Unity-Cloud-Projekt verknüpfen (Relay, Lobby, Vivox), erster Test mit 2+ Spielern,
