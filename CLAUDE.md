@@ -1,0 +1,57 @@
+# FriendslopGame – Hinweise für Claude
+
+Koop-Heist-Spiel für 1–4 Spieler in First-Person mit **Proximity-Voice** (wer weit weg ist, ist leiser) und
+Textchat. "Friendslop": chaotisch, lustig, Kommunikation ist Teil des Spiels – später sollen KI-Wachen auch
+hören können, wenn Spieler laut sind oder reden. Paul schreibt Deutsch: Antworten, Doku und Code-Kommentare
+auf Deutsch, Bezeichner im Code auf Englisch.
+
+## Technik
+- Unity **6000.3.29f1** (Unity 6 LTS), URP, New Input System (Active Input Handling = Both)
+- Netcode for GameObjects 2.x (Client-Server, Host = Spieler), Unity Transport
+- Unity Multiplayer Services (Sessions + Relay, Join-Code), Authentication (anonym)
+- Vivox 16.x: Positional-Kanal (3D-Voice) + Gruppen-Textkanal pro Match
+- Multiplayer Play Mode zum Testen mit mehreren Spielern im Editor
+- MCP for Unity (CoplayDev) – Claude steuert den Editor über `.mcp.json` → `http://localhost:8080/mcp`
+  (Bridge im Editor starten: **Window → MCP for Unity**)
+
+## Ordnerstruktur
+```
+Assets/_Project/
+  Scripts/Networking   NetworkBootstrap (Host/Join-Menü, LAN + Relay), UgsBootstrap (UGS-Init/Login)
+  Scripts/Player       PlayerController (FPS, owner-auth), PlayerSpawnPoint, MenuCamera
+  Scripts/Voice        VoiceManager (Vivox Login, Positional-Kanal, PTT/Mute)
+  Scripts/Chat         ChatManager (UI + Vivox-Text), PlayerChat (Netcode-RPC-Fallback)
+  Scripts/Gameplay     NoiseEmitter / NoiseSystem / INoiseListener (Hook für KI-Wachen)
+  Scripts/UI           HudOverlay (Platzhalter-HUD)
+  Editor               ProjectSetup (Menü "Friendslop/Setup Basis-Szene")
+  Prefabs, Scenes, Art, Audio, Settings
+Tools/unity-batch.sh   Batchmode-Compile-Check (`Tools/unity-batch.sh` bzw. `... setup`)
+```
+Alles Eigene liegt unter `Assets/_Project`. Fremd-Assets (Asset Store) in eigene Ordner unter `Assets/`, nicht mischen.
+
+## Netcode-Regeln
+- **Server/Host ist die Wahrheit** für Spielzustand (Beute, Alarme, Türen, Wachen, Punkte). Clients fragen per
+  `[Rpc(SendTo.Server)]` an, der Server prüft und setzt `NetworkVariable`s.
+- Ausnahme **Spielerbewegung**: owner-authoritative (`NetworkTransform.AuthorityMode = Owner`). Kein Code darf
+  fremde Spieler bewegen, außer über ein RPC an deren Owner.
+- Jede `NetworkBehaviour`-Logik prüft `IsOwner` / `IsServer` explizit; Input nur beim Owner lesen.
+- RPC-Methoden enden auf `Rpc`, Parameter klein halten, keine Referenzen auf Szenenobjekte schicken
+  (stattdessen `NetworkObjectReference`).
+- Neue vernetzte Prefabs **immer** in `Assets/_Project/Settings/NetworkPrefabs.asset` eintragen.
+- Keine `NetworkVariable`s für Dinge, die sich jeden Frame ändern, außer es ist wirklich nötig.
+- Alles muss mit 1 Spieler (Host allein) und mit 4 Spielern funktionieren.
+
+## Szenen & Prefabs
+- **Prefabs statt Szenenänderungen**: Gameplay-Objekte als Prefab bauen und nur Instanzen in Szenen legen.
+  Änderungen am Verhalten → im Prefab, nicht an der Szeneninstanz.
+- **Szenen-Owner**: Jede Szene hat genau eine verantwortliche Person (siehe README → "Szenen-Owner").
+  Szenen, die man nicht besitzt, nicht ändern – stattdessen Prefab ändern oder Owner fragen.
+- `Main.unity` wird von `ProjectSetup` erzeugt; manuelle Änderungen daran gehen beim erneuten Setup verloren.
+- Nach Änderungen über MCP for Unity: Szene speichern und Konsole auf Fehler prüfen.
+
+## Konventionen
+- Namespaces: `Friendslop.<Bereich>` (Networking, Player, Voice, Chat, Gameplay, UI, EditorTools)
+- Private Felder `m_Name`, statische `s_Name`, serialisierte Felder `[SerializeField] camelCase`
+- Asset Serialization = Force Text, Meta-Dateien sichtbar und immer mit committen
+- Große Binärdateien laufen über Git LFS (`.gitattributes`); `.asset` bleibt Text
+- Vor einem Commit: Projekt kompiliert ohne Fehler (Konsole oder `Tools/unity-batch.sh`)

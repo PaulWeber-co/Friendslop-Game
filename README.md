@@ -1,0 +1,202 @@
+# FriendslopGame
+
+Koop-Heist für 1–4 Spieler in First-Person, mit Proximity-Voice (Vivox) und Textchat.
+Dieses Repo enthält das Unity-Projekt mit einem lauffähigen Grundgerüst: Verbinden (LAN oder Online
+mit Join-Code), Bewegung, Voice, Chat und ein Test-Level.
+
+---
+
+## 1. Was installiert ist (MacBook, Stand 30.11.2026)
+
+| Tool | Version | Wofür |
+|---|---|---|
+| Homebrew | 7.0.15 | Paketmanager |
+| git | 2.54.0 | Versionskontrolle |
+| git-lfs | via Homebrew, `git lfs install` ausgeführt | große Dateien (Texturen, Audio, Modelle) |
+| gh (GitHub CLI) | 2.104.0, eingeloggt als `PaulWeber-co` | Repo, Pull Requests |
+| uv / uvx | 0.13.5 | startet den MCP-for-Unity-Server (Python) |
+| Unity Hub | 4.0.2 (`/Applications/Unity Hub.app`) | Editor-Verwaltung, Lizenz |
+| **Unity Editor** | **6000.3.29f1** (Unity 6 LTS) – *muss noch über den Hub installiert werden, siehe 2.* | |
+| Claude Code | 2.1.300 | KI-Assistent im Terminal |
+
+### Pakete im Projekt (`Packages/manifest.json`)
+- `com.unity.netcode.gameobjects` 2.14.0 – Netcode
+- `com.unity.transport` 2.7.5 – Unity Transport
+- `com.unity.services.multiplayer` 2.5.0 – Sessions, Relay, Lobby
+- `com.unity.services.authentication` 3.9.0, `com.unity.services.core` 1.19.1
+- `com.unity.services.vivox` 16.13.0 – Voice (3D/Positional) + Textchat
+- `com.unity.inputsystem` 1.20.1 – New Input System
+- `com.unity.cinemachine` 3.1.8
+- `com.unity.render-pipelines.universal` 17.3.0 – URP
+- `com.unity.multiplayer.playmode` 2.0.2 – mehrere Spieler im Editor testen
+- `com.coplaydev.unity-mcp` v10.3.0 (Git-Paket) – MCP for Unity, damit Claude den Editor steuern kann
+
+---
+
+## 2. Einmalige Einrichtung
+
+1. **Unity Hub öffnen und einloggen** (Unity-Account), dann *Preferences → Licenses → Add → Get a free
+   personal license*.
+2. **Editor installieren**: Diesen Link im Browser öffnen – der Hub startet direkt die richtige Version:
+   `unityhub://6000.3.29f1/96d2fe17529c`
+   Module anhaken: **Windows Build Support (Mono)** (für Freunde auf Windows). Mac Build Support ist beim
+   Mac-Editor schon dabei; *Mac Build Support (IL2CPP)* nur, falls ihr später IL2CPP-Builds wollt.
+   Alternativ im Hub: *Installs → Install Editor → Archive/LTS → 6000.3.29f1*.
+3. **Projekt öffnen**: Hub → *Projects → Add → Add project from disk* → `~/Programs/FriendslopGame`.
+   Erster Start dauert (Pakete laden, Library bauen). Falls ein Dialog zum Input System kommt
+   („enable the new backends?“) → **Yes**, Editor startet neu.
+4. **Basis-Szene erzeugen**: Menü **Friendslop → Setup Basis-Szene**. Das legt an:
+   URP-Asset, Materialien, `Prefabs/Player.prefab`, `Settings/NetworkPrefabs.asset`, `Scenes/Main.unity`
+   (Boden, Wände, Kisten, Rampe, Kriechtunnel, 4 Spawnpunkte, NetworkManager, GameBootstrap) und trägt
+   die Szene in die Build Settings ein. Danach **Editor einmal neu starten** (Active Input Handling).
+5. **Mikrofon erlauben**: macOS fragt beim ersten Voice-Login nach Mikrofonzugriff für Unity → erlauben
+   (sonst: Systemeinstellungen → Datenschutz & Sicherheit → Mikrofon → Unity).
+
+Danach im Terminal prüfen, dass alles fehlerfrei kompiliert (Editor dafür schließen):
+```bash
+cd ~/Programs/FriendslopGame && Tools/unity-batch.sh
+```
+
+---
+
+## 3. Unity Cloud: Relay, Sessions und Vivox verknüpfen
+
+LAN-Spiel (IP) geht sofort. Für **Online (Join-Code)** und **Voice/Chat über Vivox** muss das Projekt mit
+einem Unity-Cloud-Projekt verbunden sein:
+
+1. Im Editor: **Edit → Project Settings → Services** → Organisation wählen → **Create project ID** (oder
+   bestehendes Projekt verknüpfen).
+2. Im Browser **https://cloud.unity.com** → euer Projekt:
+   - **Products → Relay** → *Get started / Enable* (kostenloses Kontingent reicht zum Entwickeln).
+   - **Products → Lobby** → *Enable* (Sessions nutzen Lobby im Hintergrund).
+   - **Products → Vivox** → *Get started* → Vivox-Setup durchklicken (Umgebung „production“ bzw. „test“).
+3. Zurück im Editor: **Project Settings → Services → Vivox** – dort müssen jetzt Server/Domain/Issuer
+   stehen (werden automatisch aus dem Dashboard geladen). Wenn leer: Editor neu starten / Refresh.
+4. Alle Mitspieler arbeiten im selben Cloud-Projekt (Projekt-ID steht in `ProjectSettings/ProjectSettings.asset`
+   und wird mit committet). Teammitglieder im Dashboard unter *Organization → Members* einladen.
+
+---
+
+## 4. Starten & Testen
+
+### Allein
+`Assets/_Project/Scenes/Main.unity` öffnen → **Play** → links oben „Host (LAN)“.
+
+Steuerung: **WASD** laufen, **Maus** umsehen, **Leertaste** springen, **Shift** sprinten, **Strg/C** ducken,
+**Esc** Maus freigeben (Klick fängt sie wieder), **Enter** Chat, **V** Push-to-Talk, **P** PTT an/aus,
+**M** Mikro stumm.
+
+### Mit zwei (bis vier) Spielern im Editor – Multiplayer Play Mode
+1. **Window → Multiplayer → Multiplayer Play Mode**.
+2. *Player 2* (ggf. 3, 4) aktivieren – es öffnen sich zusätzliche Editor-Fenster (dauert beim ersten Mal).
+3. **Play** drücken. Im Hauptfenster „Host (LAN)“, in Player 2 „Join (LAN)“ (IP `127.0.0.1`, Port `7777`).
+4. Für Online-Test: im Hauptfenster „Host (Relay)“ → Join-Code ablesen → in Player 2 eingeben → „Join (Code)“.
+
+Jede Instanz bekommt automatisch ein eigenes Auth-Profil (abgeleitet vom Projektpfad), damit Vivox und
+Sessions die Spieler auseinanderhalten.
+
+### Mit Freunden
+- **Build**: *File → Build Profiles* → macOS bzw. Windows → *Build*. Windows-Builds gehen vom Mac aus, wenn
+  das Modul „Windows Build Support (Mono)“ installiert ist.
+- Online immer über **Host (Relay)** + Join-Code – keine Portfreigabe nötig.
+- Zwei Builds auf demselben Rechner: einen mit `-profile zwei` starten (sonst gleiche Spieler-ID):
+  `open -n FriendslopGame.app --args -profile zwei`
+
+### Proximity-Voice testen
+Zwei Spieler verbinden, reden, auseinanderlaufen: bis 2 m volle Lautstärke, danach leiser, ab 32 m stumm.
+Einstellbar am `VoiceManager` (GameBootstrap-Objekt): *Audible Distance*, *Conversational Distance*,
+*Audio Fade Intensity*. Hinweis: zwei Instanzen auf demselben Mac mit demselben Mikro → Rückkopplung,
+also Kopfhörer nutzen.
+
+---
+
+## 5. Claude + MCP for Unity
+
+- `.mcp.json` im Projekt registriert den Server `unityMCP` (HTTP, `http://localhost:8080/mcp`) für Claude Code.
+- Im Editor: **Window → MCP for Unity** → *Start Server* (bzw. *Configure All Detected Clients*).
+  Der Server läuft über `uvx` (uv ist installiert).
+- Dann im Projektordner `claude` starten; beim ersten Mal fragt Claude Code, ob es den Projekt-MCP-Server
+  `unityMCP` nutzen darf → erlauben. Test: „Erzeuge einen Würfel bei (0,1,0)“.
+- Regeln für Claude stehen in `CLAUDE.md`.
+
+---
+
+## 6. Git-Workflow im Team
+
+**Repo**: https://github.com/PaulWeber-co/friendslop-game (privat). Teammitglieder unter
+*Settings → Collaborators* einladen.
+
+### Einmalig pro Rechner
+```bash
+brew install git-lfs && git lfs install
+```
+```bash
+git clone https://github.com/PaulWeber-co/friendslop-game.git
+```
+Smart Merge für Unity-Dateien (Pfad an die installierte Editor-Version anpassen):
+```bash
+git config merge.unityyamlmerge.name "Unity SmartMerge"
+git config merge.unityyamlmerge.driver "'/Applications/Unity/Hub/Editor/6000.3.29f1/Unity.app/Contents/Tools/UnityYAMLMerge' merge -p %O %B %A %A"
+git config merge.unityyamlmerge.recursive binary
+```
+(Windows: `C:\Program Files\Unity\Hub\Editor\6000.3.29f1\Editor\Data\Tools\UnityYAMLMerge.exe`.)
+`.gitattributes` ordnet `.unity`, `.prefab`, `.asset`, `.mat`, `.meta` … diesem Merge-Treiber zu.
+
+### Täglicher Ablauf
+1. `git switch main && git pull`
+2. Eigenen Branch: `git switch -c feature/kurzer-name` (z. B. `feature/wachen-ki`, `fix/ducken-clipping`)
+3. Klein committen, Meta-Dateien **immer** mitnehmen (`git add -A`).
+4. `git push -u origin feature/kurzer-name` → auf GitHub **Pull Request** gegen `main` öffnen
+   (oder `gh pr create`). Jemand anderes schaut drüber, dann mergen.
+5. `main` ist immer spielbar: vor dem PR einmal Host + Join testen.
+
+### Git LFS
+Texturen, Modelle, Audio, Video, Fonts landen automatisch in LFS (`.gitattributes`). Prüfen:
+`git lfs ls-files`. Kostenloses GitHub-LFS-Kontingent ist begrenzt (Speicher/Traffic) – keine riesigen
+Rohdateien (z. B. unkomprimierte WAV-Takes) einchecken, die nicht gebraucht werden.
+
+### Szenen-Owner
+Szenen lassen sich schlecht mergen. Deshalb hat jede Szene genau **eine** verantwortliche Person:
+
+| Szene | Owner |
+|---|---|
+| `Scenes/Main.unity` (Test-Level) | Paul |
+| *neue Szenen hier eintragen* | |
+
+- Nur der Owner ändert die Szene. Alle anderen bauen **Prefabs** und bitten den Owner, sie einzusetzen.
+- Für eigene Experimente: eigene Szene anlegen (`Scenes/Sandbox_<Name>.unity`).
+- Wer eine fremde Szene doch ändern muss: vorher im Chat Bescheid geben („ich hab Main bis 18 Uhr“).
+
+---
+
+## 7. Wo was liegt
+
+```
+~/Programs/FriendslopGame/
+  Assets/_Project/
+    Scripts/Networking   NetworkBootstrap.cs (Menü Host/Join, LAN + Relay), UgsBootstrap.cs (UGS-Login)
+    Scripts/Player       PlayerController.cs, PlayerSpawnPoint.cs, MenuCamera.cs
+    Scripts/Voice        VoiceManager.cs (Vivox, Proximity, PTT, Mute)
+    Scripts/Chat         ChatManager.cs (Vivox-Textchat + UI), PlayerChat.cs (Netcode-Fallback)
+    Scripts/Gameplay     NoiseEmitter.cs (Hook: Wachen hören Schritte/Stimmen – noch TODO)
+    Scripts/UI           HudOverlay.cs
+    Editor               ProjectSetup.cs (Menü „Friendslop/Setup Basis-Szene“)
+    Prefabs, Scenes, Art, Audio, Settings
+  Packages/manifest.json
+  ProjectSettings/        (Force Text, Visible Meta Files, Unity-Version)
+  Tools/unity-batch.sh    Compile-Check / Setup im Batchmode
+  CLAUDE.md               Regeln für Claude
+  .mcp.json               MCP-for-Unity-Anbindung für Claude Code
+```
+
+### Wie das Grundgerüst zusammenspielt
+- `NetworkBootstrap` startet Host/Client (LAN: Unity Transport mit IP/Port; Online: `MultiplayerService`
+  Session mit Relay → Join-Code). Wenn der lokale Client verbunden ist, feuert es `MatchStarted(matchId)`.
+- `VoiceManager` reagiert darauf: UGS-Login → Vivox-Login → Positional-Kanal `<match>_pos`
+  (`Channel3DProperties(32, 2, 1.0, InverseByDistance)`) + Textkanal `<match>_txt`; meldet laufend die
+  Kopfposition des lokalen Spielers an Vivox.
+- `ChatManager` schickt Text über Vivox; ist Vivox nicht verbunden, über Netcode-RPC (`PlayerChat`).
+- `PlayerController` bewegt nur den eigenen Spieler (Owner); `NetworkTransform` mit *AuthorityMode = Owner*
+  verteilt die Position.
+- `NoiseEmitter`/`NoiseSystem`/`INoiseListener`: Schnittstelle, über die später KI-Wachen Geräusche
+  (Schritte, Sprünge, Stimme) hören. Noch nicht vernetzt – siehe TODOs im Code.
