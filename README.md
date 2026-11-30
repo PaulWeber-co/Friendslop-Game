@@ -123,7 +123,7 @@ also Kopfhörer nutzen.
 
 ## 6. Git-Workflow im Team
 
-**Repo**: https://github.com/PaulWeber-co/friendslop-game (privat). Teammitglieder unter
+**Repo**: https://github.com/PaulWeber-co/Friendslop-Game (aktuell öffentlich – unter Settings → General → Danger Zone auf privat stellbar). Teammitglieder unter
 *Settings → Collaborators* einladen.
 
 ### Einmalig pro Rechner
@@ -131,7 +131,7 @@ also Kopfhörer nutzen.
 brew install git-lfs && git lfs install
 ```
 ```bash
-git clone https://github.com/PaulWeber-co/friendslop-game.git
+git clone https://github.com/PaulWeber-co/Friendslop-Game.git
 ```
 Smart Merge für Unity-Dateien (Pfad an die installierte Editor-Version anpassen):
 ```bash
