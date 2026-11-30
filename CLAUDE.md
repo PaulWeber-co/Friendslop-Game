@@ -55,3 +55,14 @@ Alles Eigene liegt unter `Assets/_Project`. Fremd-Assets (Asset Store) in eigene
 - Asset Serialization = Force Text, Meta-Dateien sichtbar und immer mit committen
 - Große Binärdateien laufen über Git LFS (`.gitattributes`); `.asset` bleibt Text
 - Vor einem Commit: Projekt kompiliert ohne Fehler (Konsole oder `Tools/unity-batch.sh`)
+
+## Dokumentation (wichtig – Grundlage für Hausarbeiten)
+- Nach jeder Arbeitssitzung Eintrag in `docs/Projekttagebuch.md` (Probleme → Lösung).
+- Technische Entscheidungen als ADR in `docs/entscheidungen/`.
+- Jeder nennenswerte KI-Einsatz als Zeile in `docs/KI-Nutzung.md`.
+- Commits/Branches/PRs mit Issue-Nummer (`#12 …`, „Closes #12“).
+
+## Unity-Skills
+Offizielle Unity-Agent-Skills liegen in `.claude/skills` (installiert mit `unity skill install claude-code --local`).
+Vor Arbeiten an Vivox, Multiplayer, URP, UI usw. den passenden Skill lesen (z. B. `setup-vivox-voice-chat`,
+`build-multiplayer-game`, `urp-postprocessing`, `ui-uitk`).

@@ -81,7 +81,12 @@ namespace Friendslop.Voice
         void OnDestroy()
         {
             if (Instance == this) Instance = null;
-            if (m_VivoxInitialized) VivoxService.Instance.ChannelMessageReceived -= OnChannelMessage;
+            if (m_VivoxInitialized)
+            {
+                VivoxService.Instance.ChannelMessageReceived -= OnChannelMessage;
+                VivoxService.Instance.ChannelJoined -= OnChannelJoined;
+                VivoxService.Instance.ChannelLeft -= OnChannelLeft;
+            }
         }
 
         // ---------------------------------------------------------------- Match-Lebenszyklus
@@ -113,7 +118,11 @@ namespace Friendslop.Voice
             if (!m_VivoxInitialized)
             {
                 await VivoxService.Instance.InitializeAsync();
+                // Events VOR Login/Join abonnieren: Join*ChannelAsync ist schon fertig, wenn die Anfrage
+                // raus ist – wirklich drin sind wir erst bei ChannelJoined.
                 VivoxService.Instance.ChannelMessageReceived += OnChannelMessage;
+                VivoxService.Instance.ChannelJoined += OnChannelJoined;
+                VivoxService.Instance.ChannelLeft += OnChannelLeft;
                 m_VivoxInitialized = true;
             }
 
@@ -131,14 +140,30 @@ namespace Friendslop.Voice
 
             var props = new Channel3DProperties(audibleDistance, conversationalDistance, audioFadeIntensity, audioFadeModel);
             await VivoxService.Instance.JoinPositionalChannelAsync(PositionalChannel, ChatCapability.AudioOnly, props);
-            m_PositionalJoined = true;
-
             await VivoxService.Instance.JoinGroupChannelAsync(TextChannel, ChatCapability.TextOnly);
-            TextChannelReady = true;
+            // Connected/TextChannelReady werden in OnChannelJoined gesetzt.
+        }
 
-            ApplyMicState();
-            State = VoiceState.Connected;
-            Debug.Log($"[Voice] Verbunden: {PositionalChannel} / {TextChannel}");
+        void OnChannelJoined(string channel)
+        {
+            if (channel == PositionalChannel)
+            {
+                m_PositionalJoined = true;
+                ApplyMicState();
+                State = VoiceState.Connected;
+                Debug.Log($"[Voice] Positional-Kanal beigetreten: {channel}");
+            }
+            else if (channel == TextChannel)
+            {
+                TextChannelReady = true;
+                Debug.Log($"[Voice] Text-Kanal beigetreten: {channel}");
+            }
+        }
+
+        void OnChannelLeft(string channel)
+        {
+            if (channel == PositionalChannel) m_PositionalJoined = false;
+            else if (channel == TextChannel) TextChannelReady = false;
         }
 
         public async Task LeaveMatchAsync()

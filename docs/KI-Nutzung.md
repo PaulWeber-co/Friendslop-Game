@@ -1,0 +1,23 @@
+# Protokoll der KI-Nutzung
+
+Grundlage für das KI-Verzeichnis der Hausarbeit. Eine Zeile pro nennenswertem Einsatz.
+**Menschliche Prüfung** = Wer hat das Ergebnis wie kontrolliert (Review, Compile, Playtest, nur gelesen …)?
+
+| Datum | Person | Werkzeug | Zweck / Auftrag (kurz) | Ergebnis | Menschliche Prüfung |
+|---|---|---|---|---|---|
+| 30.11.2026 | Paul | Claude (Claude-Projekt, Sprachnachricht) | „Alles einrichten, Grundstein legen, erklären“ | Projekt-Assistent zerlegt Auftrag in 8 Schritte und startet Claude Code auf dem Mac | Paul liest Statusberichte |
+| 30.11.2026 | Paul | Claude Code (Opus, ferngesteuert) | Tools prüfen/installieren (git-lfs, Unity Hub), Unity-LTS ermitteln | installiert bzw. ermittelt (6000.3.29f1) | Paul bestätigt Version im Hub (Screenshot) |
+| 30.11.2026 | Paul | Claude Code | Unity-Projekt + Pakete + Settings anlegen | `Packages/manifest.json`, ProjectSettings | ausstehend: erstes Öffnen im Editor |
+| 30.11.2026 | Paul | Claude Code | Grundgerüst-Code (Netcode, FPS-Controller, Vivox-Voice, Chat, Noise-Hook, Editor-Setup) | 11 C#-Dateien | KI prüft APIs gegen Paket-Quelltexte; Compile + Playtest durch Paul ausstehend |
+| 30.11.2026 | Paul | Claude Code | Git/LFS/Smart-Merge, README, CLAUDE.md, Push zu GitHub | Repo online | Paul entscheidet: Repo bleibt öffentlich |
+| 30.11.2026 | Paul | Claude Code + Unity-Skill `setup-vivox-voice-chat` | Abgleich des Voice-Codes mit offizieller Unity-Anleitung | Fehler gefunden (Join-Semantik) und behoben | Diff im Commit nachvollziehbar |
+| 30.11.2026 | Paul | Claude Code | Doku-Struktur, ADRs, Überblick Spieleentwicklung | `docs/` | Paul liest |
+
+## Beobachtungen (für die Auswertung)
+- KI arbeitet sehr schnell bei Boilerplate (Projektstruktur, Konfiguration, Standard-Code).
+- Grenzen: Ohne installierten Editor kein Compile-Test → KI musste Korrektheit indirekt absichern
+  (Abgleich mit Paket-Quelltexten). Sicherheitsregeln verhindern das Ausführen fremder Installationsskripte
+  → Mensch übernimmt diese Schritte.
+- Zweite Quelle (offizielle Unity-Skills) hat einen Fehler im KI-Code aufgedeckt → Empfehlung: KI-Ergebnisse
+  immer gegen offizielle Doku/Beispiele prüfen lassen.
+- Mensch-in-der-Schleife bei: Logins, Lizenz, Versionswahl, Sichtbarkeit des Repos, Löschen von Dateien.

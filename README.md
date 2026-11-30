@@ -118,6 +118,10 @@ also Kopfhörer nutzen.
 - Dann im Projektordner `claude` starten; beim ersten Mal fragt Claude Code, ob es den Projekt-MCP-Server
   `unityMCP` nutzen darf → erlauben. Test: „Erzeuge einen Würfel bei (0,1,0)“.
 - Regeln für Claude stehen in `CLAUDE.md`.
+- Zusätzlich sind die **offiziellen Unity-Agent-Skills** (37 Stück, z. B. Vivox, Multiplayer, URP, UI) im
+  Projekt unter `.claude/skills` installiert – Claude Code nutzt sie automatisch. Aktualisieren:
+  `unity skill install claude-code --local -y`
+- Projektdokumentation (Tagebuch, Entscheidungen, KI-Nutzung, Grundlagen): `docs/`
 
 ---
 
