@@ -34,11 +34,19 @@ namespace Friendslop.Player
             LastDeltaTime = Time.time;
         }
 
-        public void AddCashServer(int amount)
+        public void AddCashServer(int amount, bool countsAsItem = true)
         {
             if (!IsServer) { Debug.LogWarning("[Inventory] AddCashServer nur auf dem Server aufrufen."); return; }
             m_Cash.Value += amount;
-            m_ItemCount.Value += 1;
+            if (countsAsItem) m_ItemCount.Value += 1;
+        }
+
+        /// <summary>Bezahlen (Lotto, Rubbellos). false = nicht genug Geld.</summary>
+        public bool SpendCashServer(int amount)
+        {
+            if (!IsServer || m_Cash.Value < amount) return false;
+            m_Cash.Value -= amount;
+            return true;
         }
     }
 }

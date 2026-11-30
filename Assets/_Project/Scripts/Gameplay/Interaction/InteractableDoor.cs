@@ -15,9 +15,12 @@ namespace Friendslop.Gameplay
         [SerializeField] bool startLocked;
         [SerializeField] float lockpickTime = 3f;
         [SerializeField] float speed = 2.5f;
+        [Tooltip("Tür schwingt immer vom Spieler weg (wie in den meisten Spielen). Aus = feste Richtung.")]
+        [SerializeField] bool openAwayFromPlayer = true;
 
         readonly NetworkVariable<bool> m_Open = new NetworkVariable<bool>();
         readonly NetworkVariable<bool> m_Locked = new NetworkVariable<bool>();
+        readonly NetworkVariable<sbyte> m_Dir = new NetworkVariable<sbyte>(1);
 
         Quaternion m_ClosedRot;
         float m_T;
@@ -25,11 +28,13 @@ namespace Friendslop.Gameplay
         public bool IsLocked => IsSpawned ? m_Locked.Value : startLocked;
         public bool IsOpen => IsSpawned && m_Open.Value;
 
-        public override float HoldTime => IsLocked ? lockpickTime : 0f;
+        public override float HoldTime => 0f;
+        public override MinigameType Minigame => IsLocked ? (minigame == MinigameType.None ? MinigameType.Lockpick : minigame) : MinigameType.None;
+        public override float Difficulty => Mathf.Clamp01((lockpickTime - 1.5f) / 9f);
         public override float NoiseLoudness => IsLocked ? 0.45f : 0.1f;
 
         public override string Prompt => IsLocked
-            ? $"{displayName}: abgeschlossen – Schloss knacken"
+            ? $"{displayName}: abgeschlossen – {(Minigame == MinigameType.Drill ? "aufbohren" : "Schloss knacken")}"
             : (IsOpen ? $"{displayName} schließen" : $"{displayName} öffnen");
 
         void Awake()
@@ -44,6 +49,12 @@ namespace Friendslop.Gameplay
 
         protected override void OnInteractServer(ulong clientId, NetworkObject player)
         {
+            if (!m_Open.Value && openAwayFromPlayer)
+            {
+                // Spieler auf der -Z-Seite → Türblatt nach +Z schwenken (negativer Winkel) und umgekehrt
+                float side = transform.InverseTransformPoint(player.transform.position).z;
+                m_Dir.Value = (sbyte)(side < 0f ? -1 : 1);
+            }
             if (m_Locked.Value)
             {
                 m_Locked.Value = false;
@@ -59,7 +70,8 @@ namespace Friendslop.Gameplay
             float target = IsOpen ? 1f : 0f;
             if (Mathf.Approximately(m_T, target)) return;
             m_T = Mathf.MoveTowards(m_T, target, speed * Time.deltaTime);
-            leaf.localRotation = m_ClosedRot * Quaternion.Euler(0f, openAngle * Mathf.SmoothStep(0f, 1f, m_T), 0f);
+            float angle = openAwayFromPlayer ? Mathf.Abs(openAngle) * m_Dir.Value : openAngle;
+            leaf.localRotation = m_ClosedRot * Quaternion.Euler(0f, angle * Mathf.SmoothStep(0f, 1f, m_T), 0f);
         }
     }
 }

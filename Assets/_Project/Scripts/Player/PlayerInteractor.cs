@@ -41,6 +41,8 @@ namespace Friendslop.Player
             m_Use = new InputAction("Use", InputActionType.Button, "<Keyboard>/e");
             m_Use.AddBinding("<Gamepad>/buttonWest");
             m_Use.Enable();
+            var runner = GetComponent<MinigameRunner>() ?? gameObject.AddComponent<MinigameRunner>();
+            runner.Init(transform, m_Noise);
         }
 
         public override void OnNetworkDespawn()
@@ -54,6 +56,7 @@ namespace Friendslop.Player
         void Update()
         {
             if (!IsOwner || m_Use == null) return;
+            if (MinigameRunner.IsOpen) { Focus = null; HoldProgress = 0f; m_WaitForRelease = true; return; }
 
             var previous = Focus;
             Focus = FindFocus();
@@ -68,6 +71,17 @@ namespace Friendslop.Player
             if (m_WaitForRelease)
             {
                 if (!m_Use.IsPressed()) m_WaitForRelease = false;
+                return;
+            }
+
+            // Minispiel statt Gedrückthalten
+            if (Focus.Minigame != MinigameType.None)
+            {
+                if (m_Use.WasPressedThisFrame())
+                {
+                    var game = Minigame.Create(Focus.Minigame, Focus.Difficulty, Focus.name + " " + Focus.DisplayName);
+                    MinigameRunner.Local?.Open(Focus, game);
+                }
                 return;
             }
 

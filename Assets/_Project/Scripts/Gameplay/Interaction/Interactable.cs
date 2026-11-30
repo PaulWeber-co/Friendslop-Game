@@ -21,12 +21,23 @@ namespace Friendslop.Gameplay
         [SerializeField] protected float holdTime;
         [Tooltip("0..1 – Lärm beim Abschluss (für spätere KI-Wachen).")]
         [SerializeField] protected float noiseLoudness;
+        [Tooltip("Minispiel statt Gedrückthalten (Schloss knacken, Safe, Bohren …).")]
+        [SerializeField] protected MinigameType minigame;
+        [Range(0f, 1f)] [SerializeField] protected float difficulty = 0.5f;
 
         const float k_MaxServerDistance = 4.5f;
 
         public string DisplayName => displayName;
         public virtual float HoldTime => holdTime;
         public virtual float NoiseLoudness => noiseLoudness;
+        public virtual MinigameType Minigame => minigame;
+        public virtual float Difficulty => difficulty;
+
+        /// <summary>Wird lokal aufgerufen, wenn das Minispiel geschafft ist. Standard: normale Interaktion.</summary>
+        public virtual void OnMinigameSuccess() => RequestInteract();
+
+        /// <summary>Für Minispiele mit Server-Rückfrage (Lotto): Tipp an den Server schicken.</summary>
+        public virtual void SubmitMinigame(object payload) { }
 
         /// <summary>Text hinter "[E]", z. B. "Tür öffnen". Leer = nicht anzeigen.</summary>
         public abstract string Prompt { get; }

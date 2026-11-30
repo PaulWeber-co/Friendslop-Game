@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Friendslop.Gameplay;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using static Friendslop.EditorTools.Mockup.Kit;
 
 namespace Friendslop.EditorTools.Mockup
@@ -232,6 +233,7 @@ namespace Friendslop.EditorTools.Mockup
             Text(t, "Label", "GELDAUTOMAT", new Vector3(0, 2.07f, -0.8f), 0.18f, Color.white, "sans");
             var burst = CashBurst(t, new Vector3(0, 0.84f, -0.7f));
             Set(atm, ("displayName", "Geldautomat"), ("holdTime", 1.2f), ("screen", scr.GetComponent<Renderer>()),
+                ("minigame", MinigameType.KeyCode), ("difficulty", 0.1f),
                 ("cashBurst", burst.GetComponent<ParticleSystem>()));
             return go;
         }
@@ -261,6 +263,7 @@ namespace Friendslop.EditorTools.Mockup
             BoxMM(hinge, "Handle", new Vector3(w * 0.3f, (h - 0.12f) * 0.42f, -0.13f), new Vector3(w * 0.34f, (h - 0.12f) * 0.62f, -0.08f), "chrome", false);
             BoxMM(hinge, "Plate", new Vector3(w * 0.15f, (h - 0.12f) * 0.85f, -0.08f), new Vector3(w * 0.85f, (h - 0.12f) * 0.93f, -0.07f), "brass", false);
             Set(safe, ("displayName", label), ("verb", "knacken"), ("holdTime", hold), ("noiseLoudness", 0.5f),
+                ("minigame", MinigameType.SafeDial), ("difficulty", Mathf.Clamp01(hold / 8f)),
                 ("movingPart", hinge), ("openEuler", new Vector3(0, -105f, 0)), ("cash", cash));
             return safe;
         }
@@ -280,6 +283,7 @@ namespace Friendslop.EditorTools.Mockup
             disp.transform.localRotation = Quaternion.Euler(-15, 0, 0);
             BoxMM(t, "Keys", new Vector3(-0.18f, 0.2f, -0.12f), new Vector3(0.18f, 0.22f, 0.02f), "plastic", false);
             Set(reg, ("displayName", label), ("verb", "aufbrechen"), ("holdTime", 1.5f), ("noiseLoudness", 0.3f),
+                ("minigame", MinigameType.KeyCode), ("difficulty", 0.3f),
                 ("movingPart", drawer), ("openOffset", new Vector3(0, 0, -0.3f)), ("cash", cash));
             return reg;
         }
@@ -319,7 +323,8 @@ namespace Friendslop.EditorTools.Mockup
             foreach (var (x, z) in new[] { (-1, -1), (1, -1), (-1, 1), (1, 1) })
                 BoxMM(lid, "Edge", new Vector3(x * w / 2 - 0.012f, 0.86f, z * d / 2 - 0.012f), new Vector3(x * w / 2 + 0.012f, 0.86f + gh, z * d / 2 + 0.012f), "brass", false);
             var l = Point(t, "VitrineLight", new Vector3(0, 0.85f + gh - 0.05f, 0), new Color(1f, 0.95f, 0.88f), 1.4f, 0.8f);
-            Set(c, ("displayName", "Vitrine"), ("verb", "aufbrechen"), ("holdTime", 2f), ("noiseLoudness", 0.6f),
+            Set(c, ("displayName", "Vitrine"), ("verb", "aufschneiden"), ("holdTime", 2f), ("noiseLoudness", 0.4f),
+                ("minigame", MinigameType.GlassCut), ("difficulty", 0.4f),
                 ("movingPart", lid), ("openOffset", new Vector3(0, 0.32f, 0.12f)), ("openEuler", new Vector3(-25f, 0, 0)), ("cash", cash));
             return c;
         }
@@ -468,7 +473,7 @@ namespace Friendslop.EditorTools.Mockup
             });
 
         public static LootItem Laptop(Transform p, Vector3 pos, float rotY, int value = 350) =>
-            Loot(p, "Laptop", value, pos, rotY, t => Furn("laptop", t, Vector3.zero, 0f, false), 0.6f);
+            Loot(p, "Laptop", value, pos, rotY, t => Furn("laptop", t, Vector3.zero, 0f, false, 0.62f), 0.6f);
 
         public static LootItem Phone(Transform p, Vector3 pos, float rotY, int value = 200) =>
             Loot(p, "Smartphone", value, pos, rotY, t =>
@@ -562,9 +567,10 @@ namespace Friendslop.EditorTools.Mockup
             Cyl(parent, "Coffee", pos + new Vector3(0, 0.078f, 0), 0.03f, 0.004f, "woodDark", false);
         }
 
+        /// <summary>Zimmerpflanze (~1 m hoch bei size 1).</summary>
         public static void Plant(Transform parent, Vector3 pos, float size = 1f)
         {
-            Furn("pottedPlant", parent, pos, pos.x * 37f % 360f, true, size);
+            Furn("pottedPlant", parent, pos, pos.x * 37f % 360f, true, 0.75f * size);
         }
 
         public static void Rug(Transform parent, Vector3 center, Vector2 size, string mat)
@@ -593,6 +599,125 @@ namespace Friendslop.EditorTools.Mockup
                 c.gameObject.AddComponent<Sway>();
                 Set(c.GetComponent<Sway>(), ("amplitude", 0.8f), ("axis", Vector3.right), ("frequency", 0.2f));
             }
+        }
+
+        // ================================================================ Glücksspiel, Strom, Leitern, Kameras
+
+        /// <summary>Lotto-Terminal (6 aus 49) mit Jackpot-Anzeige. countertop = kleines Gerät auf dem Tresen.</summary>
+        public static LottoTerminal LottoKiosk(Transform parent, Vector3 pos, float rotY, bool countertop, string label = "Lotto")
+        {
+            var (go, term) = Net<LottoTerminal>(parent, "LottoTerminal", pos, rotY);
+            var t = go.transform;
+            float baseY = 0f;
+            if (!countertop)
+            {
+                BoxMM(t, "Stand", new Vector3(-0.35f, 0, -0.25f), new Vector3(0.35f, 1.05f, 0.25f), "red");
+                BoxMM(t, "Desk", new Vector3(-0.4f, 1.05f, -0.35f), new Vector3(0.4f, 1.1f, 0.3f), "white", false);
+                for (int i = 0; i < 4; i++)
+                    Box(t, "Slip", new Vector3(-0.25f + i * 0.16f, 1.11f, -0.15f), new Vector3(0.12f, 0.004f, 0.18f), "cream", false);
+                baseY = 1.1f;
+            }
+            BoxMM(t, "Body", new Vector3(-0.22f, baseY, -0.05f), new Vector3(0.22f, baseY + 0.42f, 0.18f), "yellow");
+            var scr = Box(t, "Screen", new Vector3(0, baseY + 0.25f, -0.055f), new Vector3(0.36f, 0.24f, 0.01f), "screen", false);
+            var jack = Text(t, "Jackpot", "JACKPOT\n$1.000.000", new Vector3(0, baseY + 0.19f, -0.065f), 0.06f, Color.white, "sans");
+            BoxMM(t, "Header", new Vector3(-0.3f, baseY + 0.42f, -0.08f), new Vector3(0.3f, baseY + 0.62f, 0.2f), "red", false);
+            Text(t, "Title", "LOTTO 6 aus 49", new Vector3(0, baseY + 0.47f, -0.09f), 0.09f, new Color(1f, 0.95f, 0.5f), "sans");
+            Point(t, "Glow", new Vector3(0, baseY + 0.3f, -0.4f), new Color(1f, 0.9f, 0.6f), 1.6f, 0.6f);
+            Set(term, ("displayName", label), ("jackpotText", jack));
+            return term;
+        }
+
+        /// <summary>Rubbellos-Automat.</summary>
+        public static void ScratchMachine(Transform parent, Vector3 pos, float rotY)
+        {
+            var (go, m) = Net<ScratchCardMachine>(parent, "ScratchMachine", pos, rotY);
+            var t = go.transform;
+            BoxMM(t, "Body", new Vector3(-0.3f, 0, -0.22f), new Vector3(0.3f, 1.55f, 0.22f), "teal");
+            BoxMM(t, "Window", new Vector3(-0.22f, 0.8f, -0.23f), new Vector3(0.22f, 1.35f, -0.21f), "adPanel", false);
+            for (int i = 0; i < 6; i++)
+                Box(t, "Card", new Vector3(-0.15f + (i % 3) * 0.15f, 0.95f + (i / 3) * 0.22f, -0.235f), new Vector3(0.12f, 0.18f, 0.005f), i % 2 == 0 ? "yellow" : "pink", false);
+            Text(t, "Title", "RUBBELLOSE", new Vector3(0, 1.4f, -0.23f), 0.09f, Color.white, "sans");
+            Text(t, "Sub", "$1 · bis zu $500!", new Vector3(0, 0.66f, -0.23f), 0.06f, new Color(1f, 0.95f, 0.5f), "sans");
+            Box(t, "Slot", new Vector3(0, 0.5f, -0.225f), new Vector3(0.2f, 0.03f, 0.01f), "black", false);
+            Set(m, ("displayName", "Rubbellos-Automat"), ("holdTime", 0.3f));
+        }
+
+        /// <summary>Stromkasten (grau, Warnschild). Kappt den Strom der Bank (Sicherungs-Minispiel).</summary>
+        public static FuseBox FuseBoxProp(Transform parent, Vector3 pos, float rotY, BankPower power, string label)
+        {
+            var (go, fb) = Net<FuseBox>(parent, "FuseBox", pos, rotY);
+            var t = go.transform;
+            BoxMM(t, "Cabinet", new Vector3(-0.35f, 0, -0.18f), new Vector3(0.35f, 0.95f, 0f), "steel");
+            BoxMM(t, "DoorL", new Vector3(-0.33f, 0.02f, -0.2f), new Vector3(-0.005f, 0.93f, -0.18f), "steel", false);
+            BoxMM(t, "DoorR", new Vector3(0.005f, 0.02f, -0.2f), new Vector3(0.33f, 0.93f, -0.18f), "steel", false);
+            Box(t, "Warn", new Vector3(0, 0.72f, -0.205f), new Vector3(0.16f, 0.14f, 0.005f), "yellow", false);
+            Text(t, "WarnTxt", "400 V", new Vector3(0, 0.69f, -0.21f), 0.05f, Color.black, "sans");
+            Box(t, "Handle", new Vector3(0.05f, 0.45f, -0.22f), new Vector3(0.03f, 0.12f, 0.03f), "black", false);
+            Set(fb, ("displayName", label), ("power", power));
+            return fb;
+        }
+
+        /// <summary>
+        /// Leiter: unten bei pos, Höhe height, Sprossen in der lokalen XY-Ebene; Spieler steht bei -Z und klettert
+        /// Richtung +Z (rotY so wählen, dass +Z in die Wand zeigt).
+        /// </summary>
+        public static GameObject Ladder(Transform parent, Vector3 pos, float rotY, float height, float extraTop = 1f, string mat = "steel")
+        {
+            var t = Group(parent, "Ladder", pos, rotY);
+            float h = height + extraTop;
+            foreach (float x in new[] { -0.25f, 0.25f })
+                Box(t, "Rail", new Vector3(x, h / 2f, 0.1f), new Vector3(0.05f, h, 0.05f), mat, false);
+            for (float y = 0.3f; y < h - 0.05f; y += 0.3f)
+                Cyl(t, "Rung", new Vector3(0, y, 0.1f), 0.02f, 0.5f, mat, false, new Vector3(0, 0, 90));
+            var trigger = Group(t, "ClimbZone", Vector3.zero);
+            var box = trigger.gameObject.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = new Vector3(0, (height + 1.2f) / 2f, -0.3f);
+            box.size = new Vector3(0.9f, height + 1.2f, 0.8f);
+            trigger.gameObject.AddComponent<Friendslop.Gameplay.Ladder>();
+            return t.gameObject;
+        }
+
+        /// <summary>Überwachungskamera mit Live-Bild (RenderTexture) für die Monitore im Wachraum.</summary>
+        public static (SecurityCameraFeed feed, RenderTexture rt) SecurityCam(Transform parent, Vector3 pos, float rotY, int index, float pitch = 25f)
+        {
+            var cam = Group(parent, "SecurityCam_" + index, pos, rotY);
+            cam.localRotation = Quaternion.Euler(pitch, rotY, 0f);
+            Box(cam, "Body", new Vector3(0, 0, 0.15f), new Vector3(0.22f, 0.2f, 0.45f), "white", false);
+            Box(cam, "Hood", new Vector3(0, 0.12f, 0.2f), new Vector3(0.26f, 0.03f, 0.5f), "white", false);
+            Cyl(cam, "Lens", new Vector3(0, 0, 0.4f), 0.07f, 0.06f, "black", false, new Vector3(90, 0, 0));
+            var led = Box(cam, "LED", new Vector3(0.07f, 0.07f, 0.38f), new Vector3(0.03f, 0.03f, 0.03f), "ledRed", false);
+            Box(cam, "Mount", new Vector3(0, 0.15f, 0), new Vector3(0.06f, 0.2f, 0.06f), "steelDark", false);
+            var rt = RenderTex("RT_SecurityCam_" + index, 256, 160);
+            var camGo = new GameObject("FeedCamera");
+            camGo.transform.SetParent(cam, false);
+            camGo.transform.localPosition = new Vector3(0, 0, 0.46f);
+            var c = camGo.AddComponent<Camera>();
+            c.fieldOfView = 80f; c.nearClipPlane = 0.1f; c.farClipPlane = 28f;
+            c.targetTexture = rt; c.allowHDR = false; c.allowMSAA = false; c.enabled = false;
+            var data = c.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = false; data.renderShadows = false;
+            var feed = cam.gameObject.AddComponent<SecurityCameraFeed>();
+            Set(feed, ("cam", c), ("frameOffset", index), ("pivot", cam), ("led", led.GetComponent<Renderer>()), ("panDegrees", 22f));
+            return (feed, rt);
+        }
+
+        /// <summary>Monitor mit Live-Bild (Quad mit UV 0..1), Bildschirm zeigt nach -Z (lokal).</summary>
+        public static Renderer Monitor(Transform parent, Vector3 pos, float rotY, RenderTexture rt, string label)
+        {
+            var t = Group(parent, "Monitor_" + label, pos, rotY);
+            Box(t, "Case", new Vector3(0, 0, 0.04f), new Vector3(0.62f, 0.4f, 0.06f), "black", false);
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(q.GetComponent<Collider>());
+            q.name = "Screen";
+            q.transform.SetParent(t, false);
+            q.transform.localPosition = new Vector3(0, 0, 0.005f);
+            q.transform.localScale = new Vector3(0.56f, 0.34f, 1f);
+            var r = q.GetComponent<Renderer>();
+            r.sharedMaterial = UnlitMat("M_Feed_" + label, rt);
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            Text(t, "Label", label, new Vector3(-0.2f, 0.13f, -0.002f), 0.035f, new Color(1f, 1f, 1f, 0.85f), "sans", 0f, null, 0f, TMPro.TextAlignmentOptions.Left, 0.3f);
+            return r;
         }
 
         // ================================================================ Straße
@@ -664,7 +789,7 @@ namespace Friendslop.EditorTools.Mockup
             head = new Vector3(0, head.y, Mathf.Min(head.z, -1.2f));
             var bulb = Box(root, "Bulb", head, new Vector3(0.4f, 0.1f, 0.65f), "lampGlow", false).GetComponent<Renderer>();
             bulb.shadowCastingMode = ShadowCastingMode.Off;
-            Spot(root, "LampLight", head + Vector3.down * 0.2f, new Vector3(90, 0, 0), new Color(1f, 0.78f, 0.5f), 14f, 120f, 18f, true, 0);
+            Spot(root, "LampLight", head + Vector3.down * 0.2f, new Vector3(90, 0, 0), new Color(1f, 0.78f, 0.5f), 12f, 120f, 18f, false, 0);
             return root.gameObject;
         }
     }

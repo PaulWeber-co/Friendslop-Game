@@ -161,3 +161,47 @@ knacken, Vitrine, Diamanten, Tresortür, Alarm, Kassenschublade, Safe, TV, Licht
 - [ ] Sound (Ambiente, Türen, Alarm, Verkehr) – aktuell komplett stumm
 - [ ] Beute tragen/abgeben (Fluchtwagen) statt sofort Geld
 - [ ] Baked GI / Adaptive Probe Volumes für weicheres Innenlicht
+
+## 30.11.2026 (Abend) · Paul + Claude · Minispiele, Einbruchswege, bessere Autos
+
+**Ziel (Paul):** Türen öffnen manchmal falsch herum, Proportionen (Laptops, Pflanzen) und Anordnung prüfen, Autos
+weniger "low res", Minispiele wie bei Among Us (Schloss knacken …), echtes Lotto mit winziger Gewinnchance,
+mehrere Wege in die Bank (Dach, Keller, Nachbarhaus), allgemein Fehler fixen und das Spiel verbessern.
+
+**Umgesetzt**
+- **Türen** schwingen jetzt immer vom Spieler weg (Server merkt sich die Richtung) → keine falschen Richtungen mehr.
+  Tresortür und Klappen behalten feste Richtungen.
+- **Proportionen:** Laptop ×0,62 (vorher 53 cm breit), Zimmerpflanze ~1 m (vorher 1,3 m), Mülleimer halbiert.
+  **Anordnung:** Draufsicht-Audit aller 7 Gebäude (Decken ausgeblendet); gefunden & behoben u. a.:
+  Schließfächer an der Tresor-Seitenwand zeigten in die Wand, Alarmleuchte hing über der Tresordecke,
+  Gemälde hing vor einem Fenster, Spinde standen im Durchgang.
+- **Autos:** eigene prozedurale Modelle (Loft aus gerundeten Querschnitten: glatte Karosserie, Glaskabine, Dach,
+  Felgen, Scheinwerfer, Spiegel, Stoßstangen); Varianten Limousine, Kombi, SUV, Van, Taxi, Polizei.
+- **10 Minispiele** (Overlay, Esc bricht ab): Schloss knacken (Pins), Safe (Wählscheibe + Stethoskop), Bohren
+  (Hitze + Reaktionstasten), Kabel verbinden, Glas schneiden, PIN/Notcode tippen, Sicherungen (Lights-Out),
+  Lüftungsgitter abschrauben, **Lotto 6 aus 49** (Bank + Späti, wachsender Jackpot), **Rubbellos** (Späti).
+- **Einbruchswege in die Bank:** Personaltür vorne · Hintertür · Feuerleiter → Dachluke → Leiter in den Wachraum ·
+  Lüftungsschacht ins Büro (nur geduckt) · Gully an der Baustelle → Kanalisation → Kellerwand aufbrechen →
+  Kellertreppe · **Waschsalon** nebenan (neues Gebäude) → Tresorwand durchbohren (sehr laut, direkt im Tresor).
+- **Bankstrom:** Stromkasten (Gasse + Keller) → Licht, Kameras, Alarm 90 s aus, rote Notbeleuchtung.
+  **Überwachungskameras** schwenken und zeigen ihr Live-Bild auf 5 Monitoren im Wachraum.
+- Einbruchsplan-Tafel am Fluchtwagen, Leitern (Klettern im PlayerController), GPU-Instancing, weniger Schattenlichter.
+
+**Probleme & Lösungen**
+
+| # | Problem | Ursache | Lösung |
+|---|---|---|---|
+| P21 | Gullydeckel spawnt nicht ("not a registered prefab nor an in-scene placed NetworkObject") | Direkt in der Szene erzeugtes NetworkObject bekommt seine `GlobalObjectIdHash` erst, wenn die Szene gespeichert ist | Nach dem Speichern `OnValidate` aller NetworkObjects auslösen und erneut speichern |
+| P22 | Kellertreppe/Gully durch Gehwegkacheln versperrt | 8×8-m-Kacheln, kein Loch möglich | Betroffene Zellen durch Boxen mit Aussparung ersetzt; Boden nur noch außerhalb des Kachelbereichs |
+| P23 | Erste Autos: Säulen ragten heraus, Dach unsichtbar | Superellipse ist oben schmal, Säulen-Endpunkte außerhalb | Säulen raus, flachere Kabine (Exponent 4,2), eigenes Dachpanel |
+| P24 | "PlayerLoop called recursively" im Play Mode | Kamera-Screenshots über MCP während des Spiels | Kein Spielfehler – ohne Screenshots 0 Warnungen |
+| P25 | fps-Messungen schwankten 12–126 | Editor ohne Fokus wird von Unity gedrosselt | Messung im Hintergrund nicht aussagekräftig; trotzdem Instancing + weniger Schattenlichter |
+
+**Test (Host):** 199 vernetzte Objekte, 33 Türen (14 abgeschlossen), 54 Objekte mit Minispiel; Schloss, Safe,
+Lotto (Ziehung + Bezahlung), Rubbellos, Stromausfall, Kellerwand, Tresorwand, Gully, Leitern, Kamera-Monitore
+geprüft. **0 Fehler/Warnungen.** Offen: echter Tastatur-Test der Minispiele durch Paul, Mehrspieler-Test.
+
+**Offen**
+- [ ] Teams + Rechte (Wachen haben Schlüssel, Räuber nicht)
+- [ ] Sound (Alarm, Bohrer, Türen, Verkehr) · Wetter (optional)
+- [ ] Beute tragen/abgeben am Fluchtwagen, Rundenziel

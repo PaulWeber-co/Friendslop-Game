@@ -19,3 +19,4 @@ Datum · Status (vorgeschlagen / angenommen / ersetzt durch ADR-XXX) · Beteilig
 | [004](ADR-004-versionskontrolle.md) | Versionskontrolle: GitHub + Git LFS | angenommen |
 | [005](ADR-005-ki-integration.md) | KI-Unterstützung: Claude Code + MCP for Unity + Unity-Skills | angenommen |
 | [006](ADR-006-interaktion-und-weltleben.md) | Interaktion (E) server-autoritativ, Welt-Animationen über Server-Zeit | angenommen |
+| [007](ADR-007-minispiele-und-einbruchswege.md) | Minispiele, mehrere Einbruchswege, Leitern | angenommen |

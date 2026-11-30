@@ -15,6 +15,7 @@ namespace Friendslop.Gameplay
         [SerializeField] Renderer[] beaconRenderers = new Renderer[0];
         [SerializeField] Material onMaterial;
         [SerializeField] Material offMaterial;
+        [SerializeField] BankPower power;
 
         readonly NetworkVariable<bool> m_Active = new NetworkVariable<bool>();
 
@@ -31,6 +32,7 @@ namespace Friendslop.Gameplay
         public void SetActiveServer(bool active)
         {
             if (!IsServer || m_Active.Value == active) return;
+            if (active && power != null && !power.IsOn) return; // ohne Strom kein Alarm
             m_Active.Value = active;
             if (active)
                 NoiseSystem.Emit(new NoiseEvent
