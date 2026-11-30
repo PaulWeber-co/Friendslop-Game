@@ -22,7 +22,7 @@ namespace Friendslop.Networking
     [DefaultExecutionOrder(-100)]
     public class NetworkBootstrap : MonoBehaviour
     {
-        public const int MaxPlayers = 4;
+        public const int MaxPlayers = 8; // 4 gegen 4 (Wachen vs. Räuber)
 
         /// <summary>Wird gefeuert, wenn der lokale Client im Spiel ist. Argument: Match-ID (nur [a-zA-Z0-9_-]).</summary>
         public static event Action<string> MatchStarted;

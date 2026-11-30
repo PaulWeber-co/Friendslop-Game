@@ -184,7 +184,7 @@ namespace Friendslop.EditorTools
 
         // ---------------------------------------------------------------- Player-Prefab
 
-        static GameObject CreatePlayerPrefab(Material playerMat)
+        public static GameObject CreatePlayerPrefab(Material playerMat)
         {
             var root = new GameObject("Player");
 
@@ -233,6 +233,7 @@ namespace Friendslop.EditorTools
             cam.nearClipPlane = 0.05f;
             cam.fieldOfView = 75f;
             cam.enabled = false;
+            ConfigureCamera(cam);
             var listener = camRoot.AddComponent<AudioListener>();
             listener.enabled = false;
 
@@ -245,7 +246,7 @@ namespace Friendslop.EditorTools
             return prefab;
         }
 
-        static NetworkPrefabsList CreatePrefabList(GameObject playerPrefab)
+        public static NetworkPrefabsList CreatePrefabList(GameObject playerPrefab)
         {
             var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(PrefabListPath);
             if (list == null)
@@ -280,7 +281,7 @@ namespace Friendslop.EditorTools
             // Menü-Kamera
             var menuCam = new GameObject("MenuCamera");
             menuCam.tag = "MainCamera";
-            menuCam.AddComponent<Camera>();
+            ConfigureCamera(menuCam.AddComponent<Camera>());
             menuCam.AddComponent<AudioListener>();
             menuCam.AddComponent<MenuCamera>();
             menuCam.transform.position = new Vector3(0f, 14f, -20f);
@@ -327,6 +328,17 @@ namespace Friendslop.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
+            CreateNetworkInfrastructure(playerPrefab, prefabList);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+
+            AddSceneToBuild(ScenePath, first: true);
+        }
+
+        /// <summary>NetworkManager + GameBootstrap (Menü, Voice, Chat, HUD) – wird auch von anderen Szenen-Buildern genutzt.</summary>
+        public static void CreateNetworkInfrastructure(GameObject playerPrefab, NetworkPrefabsList prefabList)
+        {
             // NetworkManager
             var nmGo = new GameObject("NetworkManager");
             var utp = nmGo.AddComponent<UnityTransport>();
@@ -347,11 +359,24 @@ namespace Friendslop.EditorTools
             boot.AddComponent<VoiceManager>();
             boot.AddComponent<ChatManager>();
             boot.AddComponent<HudOverlay>();
+        }
 
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
+        /// <summary>URP-Kameraeinstellungen: Post-Processing an, SMAA.</summary>
+        public static void ConfigureCamera(Camera cam)
+        {
+            var data = cam.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        }
 
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        /// <summary>Trägt eine Szene in die Build Settings ein, ohne andere Szenen zu entfernen.</summary>
+        public static void AddSceneToBuild(string scenePath, bool first = false)
+        {
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            list.RemoveAll(s => s.path == scenePath);
+            var entry = new EditorBuildSettingsScene(scenePath, true);
+            if (first) list.Insert(0, entry); else list.Add(entry);
+            EditorBuildSettings.scenes = list.ToArray();
         }
 
         static GameObject Block(GameObject parent, string name, Vector3 pos, Vector3 size, Material mat)

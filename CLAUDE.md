@@ -1,6 +1,6 @@
 # FriendslopGame – Hinweise für Claude
 
-Koop-Heist-Spiel für 1–4 Spieler in First-Person mit **Proximity-Voice** (wer weit weg ist, ist leiser) und
+Heist-Spiel in First-Person: **Räuber gegen Wachen**, 3 gegen 3 bzw. 4 gegen 4 (max. 8 Spieler), mit **Proximity-Voice** (wer weit weg ist, ist leiser) und
 Textchat. "Friendslop": chaotisch, lustig, Kommunikation ist Teil des Spiels – später sollen KI-Wachen auch
 hören können, wenn Spieler laut sind oder reden. Paul schreibt Deutsch: Antworten, Doku und Code-Kommentare
 auf Deutsch, Bezeichner im Code auf Englisch.
@@ -23,11 +23,12 @@ Assets/_Project/
   Scripts/Chat         ChatManager (UI + Vivox-Text), PlayerChat (Netcode-RPC-Fallback)
   Scripts/Gameplay     NoiseEmitter / NoiseSystem / INoiseListener (Hook für KI-Wachen)
   Scripts/UI           HudOverlay (Platzhalter-HUD)
-  Editor               ProjectSetup (Menü "Friendslop/Setup Basis-Szene")
+  Editor               ProjectSetup (Menü "Friendslop/Setup Basis-Szene"),
+                       BankMockupBuilder (Menü "Friendslop/Mockup: Bank-Kreuzung bauen")
   Prefabs, Scenes, Art, Audio, Settings
 Tools/unity-batch.sh   Batchmode-Compile-Check (`Tools/unity-batch.sh` bzw. `... setup`)
 ```
-Alles Eigene liegt unter `Assets/_Project`. Fremd-Assets (Asset Store) in eigene Ordner unter `Assets/`, nicht mischen.
+Alles Eigene liegt unter `Assets/_Project`. Fremd-Assets in `Assets/ThirdParty/<Anbieter>/` (z. B. Kenney, CC0), nicht mischen.
 
 ## Netcode-Regeln
 - **Server/Host ist die Wahrheit** für Spielzustand (Beute, Alarme, Türen, Wachen, Punkte). Clients fragen per
@@ -39,7 +40,7 @@ Alles Eigene liegt unter `Assets/_Project`. Fremd-Assets (Asset Store) in eigene
   (stattdessen `NetworkObjectReference`).
 - Neue vernetzte Prefabs **immer** in `Assets/_Project/Settings/NetworkPrefabs.asset` eintragen.
 - Keine `NetworkVariable`s für Dinge, die sich jeden Frame ändern, außer es ist wirklich nötig.
-- Alles muss mit 1 Spieler (Host allein) und mit 4 Spielern funktionieren.
+- Alles muss mit 1 Spieler (Host allein) und mit 8 Spielern funktionieren.
 
 ## Szenen & Prefabs
 - **Prefabs statt Szenenänderungen**: Gameplay-Objekte als Prefab bauen und nur Instanzen in Szenen legen.

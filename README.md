@@ -124,6 +124,15 @@ also Kopfhörer nutzen.
   `unity skill install claude-code --local -y`
 - Projektdokumentation (Tagebuch, Entscheidungen, KI-Nutzung, Grundlagen): `docs/`
 
+**Weiterarbeiten (Reihenfolge):**
+1. Unity Hub → Projekt öffnen (der MCP-Server startet mit dem Editor).
+2. Terminal: `cd ~/Programs/FriendslopGame && git switch main && git pull`
+3. Claude Code starten:
+   - `claude -c` → **letzte Sitzung in diesem Ordner fortsetzen** (mit komplettem Verlauf)
+   - `claude -r` → Liste früherer Sitzungen, eine auswählen
+   - `claude` → neue Sitzung (Kontext kommt aus `CLAUDE.md`, `docs/` und Git – reicht meistens)
+   Sitzungen liegen nur lokal (`~/.claude/projects/`), nicht im Repo – Teammitglieder starten ihre eigenen.
+
 ---
 
 ## 6. Git-Workflow im Team
@@ -141,7 +150,7 @@ git clone https://github.com/PaulWeber-co/Friendslop-Game.git
 Smart Merge für Unity-Dateien (Pfad an die installierte Editor-Version anpassen):
 ```bash
 git config merge.unityyamlmerge.name "Unity SmartMerge"
-git config merge.unityyamlmerge.driver "'/Applications/Unity/Hub/Editor/6000.3.29f1/Unity.app/Contents/Tools/UnityYAMLMerge' merge -p %O %B %A %A"
+git config merge.unityyamlmerge.driver "'/Applications/Unity/Hub/Editor/6000.3.29f1/Unity.app/Contents/Helpers/UnityYAMLMerge' merge -p %O %B %A %A"
 git config merge.unityyamlmerge.recursive binary
 ```
 (Windows: `C:\Program Files\Unity\Hub\Editor\6000.3.29f1\Editor\Data\Tools\UnityYAMLMerge.exe`.)
@@ -166,6 +175,7 @@ Szenen lassen sich schlecht mergen. Deshalb hat jede Szene genau **eine** verant
 | Szene | Owner |
 |---|---|
 | `Scenes/Main.unity` (Test-Level) | Paul |
+| `Scenes/Bank_Kreuzung.unity` (Look-Mockup, wird von „Friendslop/Mockup: Bank-Kreuzung bauen“ erzeugt) | Paul |
 | *neue Szenen hier eintragen* | |
 
 - Nur der Owner ändert die Szene. Alle anderen bauen **Prefabs** und bitten den Owner, sie einzusetzen.

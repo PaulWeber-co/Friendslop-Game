@@ -71,6 +71,7 @@ namespace Friendslop.Player
 
             Local = this;
             CreateInput();
+            HideOwnBody();
             MenuCamera.SetActive(false);
             MoveToSpawnPoint();
             SetCursorLocked(true);
@@ -92,6 +93,16 @@ namespace Friendslop.Player
             var listener = cameraRoot.GetComponentInChildren<AudioListener>(true);
             if (cam) cam.enabled = active;
             if (listener) listener.enabled = active;
+        }
+
+        /// <summary>
+        /// Eigenen Körper (Kapsel, Visor) nur noch als Schatten rendern – sonst klebt der Visor direkt vor der
+        /// eigenen Kamera. Andere Spieler sehen uns weiterhin normal.
+        /// </summary>
+        void HideOwnBody()
+        {
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
         }
 
         void MoveToSpawnPoint()
