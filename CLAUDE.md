@@ -11,8 +11,8 @@ auf Deutsch, Bezeichner im Code auf Englisch.
 - Unity Multiplayer Services (Sessions + Relay, Join-Code), Authentication (anonym)
 - Vivox 16.x: Positional-Kanal (3D-Voice) + Gruppen-Textkanal pro Match
 - Multiplayer Play Mode zum Testen mit mehreren Spielern im Editor
-- MCP for Unity (CoplayDev) – Claude steuert den Editor über `.mcp.json` → `http://localhost:8080/mcp`
-  (Bridge im Editor starten: **Window → MCP for Unity**)
+- MCP for Unity (CoplayDev) – Claude steuert den Editor über `http://127.0.0.1:8080/mcp`; das Plugin startet
+  den Server beim Öffnen des Editors selbst und registriert sich in Claude Code (Status: **Window → MCP for Unity**)
 
 ## Ordnerstruktur
 ```

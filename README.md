@@ -112,11 +112,12 @@ also Kopfhörer nutzen.
 
 ## 5. Claude + MCP for Unity
 
-- `.mcp.json` im Projekt registriert den Server `unityMCP` (HTTP, `http://localhost:8080/mcp`) für Claude Code.
-- Im Editor: **Window → MCP for Unity** → *Start Server* (bzw. *Configure All Detected Clients*).
-  Der Server läuft über `uvx` (uv ist installiert).
-- Dann im Projektordner `claude` starten; beim ersten Mal fragt Claude Code, ob es den Projekt-MCP-Server
-  `unityMCP` nutzen darf → erlauben. Test: „Erzeuge einen Würfel bei (0,1,0)“.
+- MCP for Unity startet beim Öffnen des Editors **automatisch** einen lokalen Server
+  (`http://127.0.0.1:8080/mcp`, über `uvx`) und trägt sich selbst in Claude Code (und Claude Desktop) ein.
+  Status/Neustart: **Window → MCP for Unity**. Prüfen: `claude mcp list` → `UnityMCP … ✔ Connected`.
+- Dann im Projektordner `claude` starten. Test: „Erzeuge einen Würfel bei (0,1,0)“.
+- Eine eigene `.mcp.json` ist nicht nötig – das Plugin ersetzt sie beim Start und registriert sich selbst
+  (jede Person im Team bekommt das automatisch beim ersten Öffnen des Projekts).
 - Regeln für Claude stehen in `CLAUDE.md`.
 - Zusätzlich sind die **offiziellen Unity-Agent-Skills** (37 Stück, z. B. Vivox, Multiplayer, URP, UI) im
   Projekt unter `.claude/skills` installiert – Claude Code nutzt sie automatisch. Aktualisieren:
@@ -190,7 +191,7 @@ Szenen lassen sich schlecht mergen. Deshalb hat jede Szene genau **eine** verant
   ProjectSettings/        (Force Text, Visible Meta Files, Unity-Version)
   Tools/unity-batch.sh    Compile-Check / Setup im Batchmode
   CLAUDE.md               Regeln für Claude
-  .mcp.json               MCP-for-Unity-Anbindung für Claude Code
+  .claude/skills/         offizielle Unity-Skills für Claude Code
 ```
 
 ### Wie das Grundgerüst zusammenspielt
