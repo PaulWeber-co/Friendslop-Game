@@ -22,13 +22,19 @@ Assets/_Project/
   Scripts/Voice        VoiceManager (Vivox Login, Positional-Kanal, PTT/Mute)
   Scripts/Chat         ChatManager (UI + Vivox-Text), PlayerChat (Netcode-RPC-Fallback)
   Scripts/Gameplay     NoiseEmitter / NoiseSystem / INoiseListener (Hook für KI-Wachen)
+  Scripts/Gameplay/Interaction  Interactable-Basis (E-Taste, server-autoritativ): Tür, Loot, LootContainer,
+                       AtmMachine, DeviceToggle, AlarmSystem/-Button  · Player: PlayerInteractor, PlayerInventory
+  Scripts/Gameplay/Ambient      WorldClock (Server-Zeit), Ampeln, Verkehr, Vögel, Flackern, Uhren (rein optisch)
   Scripts/UI           HudOverlay (Platzhalter-HUD)
   Editor               ProjectSetup (Menü "Friendslop/Setup Basis-Szene"),
-                       BankMockupBuilder (Menü "Friendslop/Mockup: Bank-Kreuzung bauen")
+                       BankMockupBuilder (Menü "Friendslop/Mockup: Bank-Kreuzung bauen"),
+                       Mockup/ (Kit = Baukasten, Props, Bank, Houses, City)
   Prefabs, Scenes, Art, Audio, Settings
 Tools/unity-batch.sh   Batchmode-Compile-Check (`Tools/unity-batch.sh` bzw. `... setup`)
 ```
 Alles Eigene liegt unter `Assets/_Project`. Fremd-Assets in `Assets/ThirdParty/<Anbieter>/` (z. B. Kenney, CC0), nicht mischen.
+`Assets/TextMesh Pro` = TMP Essential Resources (Standardort, nicht verschieben).
+Neue Interaktion = Unterklasse von `Interactable` (siehe ADR-006); Deko-Bewegung über `WorldClock`, nicht über NetworkTransform.
 
 ## Netcode-Regeln
 - **Server/Host ist die Wahrheit** für Spielzustand (Beute, Alarme, Türen, Wachen, Punkte). Clients fragen per

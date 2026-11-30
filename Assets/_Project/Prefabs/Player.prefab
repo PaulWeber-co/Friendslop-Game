@@ -332,6 +332,8 @@ GameObject:
   - component: {fileID: 2155523194769099821}
   - component: {fileID: 6271937694964748940}
   - component: {fileID: 3160761456805860414}
+  - component: {fileID: 1857158763437659189}
+  - component: {fileID: 3171387024196079314}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -509,3 +511,33 @@ MonoBehaviour:
   crouchLerpSpeed: 10
   mouseSensitivity: 0.12
   maxPitch: 85
+--- !u!114 &1857158763437659189
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8785203287995081556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1ea8e4769873491bb864dca46e12eaa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Friendslop.Player.PlayerInventory
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &3171387024196079314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8785203287995081556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 244a85de61a064afebdfd34255b343d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Friendslop.Player.PlayerInteractor
+  ShowTopMostFoldoutHeaderGroup: 1
+  range: 2.6
+  mask:
+    serializedVersion: 2
+    m_Bits: 4294967295

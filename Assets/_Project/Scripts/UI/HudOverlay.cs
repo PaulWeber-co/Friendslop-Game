@@ -36,7 +36,66 @@ namespace Friendslop.UI
 
             GUI.Label(new Rect(12, 10, 700, 22), voice, m_Style);
             GUI.Label(new Rect(12, 30, 700, 22),
-                "<color=#ffffff88>WASD · Maus · Leertaste · Shift sprinten · Strg/C ducken · Esc Maus frei</color>", m_Style);
+                "<color=#ffffff88>WASD · Maus · Leertaste · Shift sprinten · Strg/C ducken · E benutzen · Esc Maus frei</color>", m_Style);
+
+            DrawInteraction(cx, cy);
+            DrawLoot();
+        }
+
+        GUIStyle m_PromptStyle, m_CashStyle;
+        Texture2D m_White;
+
+        void DrawInteraction(float cx, float cy)
+        {
+            var it = PlayerInteractor.Local;
+            if (it == null || it.Focus == null) return;
+            m_PromptStyle ??= new GUIStyle(GUI.skin.label)
+            {
+                richText = true, fontSize = 17, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold
+            };
+            m_White ??= Texture2D.whiteTexture;
+
+            var focus = it.Focus;
+            bool hold = focus.HoldTime > 0f;
+            string key = hold ? "[E halten]" : "[E]";
+            string text = focus.IsAvailable ? $"<color=#ffd75e>{key}</color>  {focus.Prompt}" : $"<color=#ffffff99>{focus.Prompt}</color>";
+
+            var r = new Rect(cx - 300, cy + 26, 600, 28);
+            // Schatten für Lesbarkeit auf hellen Wänden
+            var shadow = new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height);
+            var c = GUI.color;
+            GUI.color = new Color(0, 0, 0, 0.8f);
+            GUI.Label(shadow, System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", ""), m_PromptStyle);
+            GUI.color = c;
+            GUI.Label(r, text, m_PromptStyle);
+
+            if (hold && it.HoldProgress > 0f)
+            {
+                var bg = new Rect(cx - 90, cy + 58, 180, 7);
+                GUI.color = new Color(0, 0, 0, 0.6f);
+                GUI.DrawTexture(bg, m_White);
+                GUI.color = new Color(1f, 0.84f, 0.37f, 1f);
+                GUI.DrawTexture(new Rect(bg.x, bg.y, bg.width * it.HoldProgress, bg.height), m_White);
+                GUI.color = c;
+            }
+        }
+
+        void DrawLoot()
+        {
+            var local = PlayerController.Local;
+            var inv = local != null ? local.GetComponent<PlayerInventory>() : null;
+            if (inv == null) return;
+            m_CashStyle ??= new GUIStyle(GUI.skin.label) { richText = true, fontSize = 20, fontStyle = FontStyle.Bold };
+            float y = Screen.height - 44;
+            GUI.Label(new Rect(16, y, 400, 30), $"<color=#9be27a>$ {inv.Cash:N0}</color>  <size=13><color=#ffffff88>Beute · {inv.ItemCount} Teile</color></size>", m_CashStyle);
+            float age = Time.time - inv.LastDeltaTime;
+            if (age < 2f && inv.LastDelta != 0)
+            {
+                var c = GUI.color;
+                GUI.color = new Color(1, 1, 1, 1f - age / 2f);
+                GUI.Label(new Rect(16, y - 26 - age * 12f, 300, 30), $"<color=#9be27a>+ ${inv.LastDelta:N0}</color>", m_CashStyle);
+                GUI.color = c;
+            }
         }
     }
 }

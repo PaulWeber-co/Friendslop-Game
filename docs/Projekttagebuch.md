@@ -117,3 +117,47 @@ Spielidee dazu inzwischen: **Wachen gegen Räuber, 3 gegen 3 bzw. 4 gegen 4** (M
 - [ ] Team-Zuweisung Wachen/Räuber + Team-Voice-Kanäle
 - [ ] Beute aufheben/tragen, Tresor knacken, Alarm
 - [ ] Bank als ProBuilder-Modell verfeinern (2. Stock, Dachzugang, Lüftungsschacht als Einstieg)
+
+## 30.11.2026 (Nachmittag) · Paul + Claude · Mockup wird "lebendig": begehbare Häuser, Interaktion per E
+
+**Ziel (Paul):** Proportionen zur Spielfigur, jedes Haus an der Kreuzung begehbar und bewohnt eingerichtet
+(Loot für Einbrecher), Interaktion per E (ATM usw.), weniger "low res", Welt lebendiger, besseres Licht.
+
+**Was gebaut wurde**
+- **Maßstab** gemessen statt geschätzt (Spieler 1,8 m): Möbel ×0,2 (Küchenzeile 0,9 m, Bett 2,25 m),
+  Kenney-Häuser ×6 (vorher ×8, Türen > 3 m), Autos ×1,3, eigene Türen 2,1–2,4 m, Decken 2,8–3,3 m.
+- **5 begehbare Gebäude** + Bank, jedes mit Geschichte: *Café Kiez* (Gastraum, Küche, Lager mit Safe),
+  *Juwelier Glanz* (Vitrinen, Werkstatt, großer Safe, abgeschlossen), *Späti 24/7* (Regale, Kühlschränke, ATM,
+  Lager, WC), *Wohnung Heinz* (Wohnzimmer mit laufendem TV, Küche, Schlafzimmer, Bad),
+  *Haus Becker* (2 Etagen mit Treppe, Kinderzimmer, Wandtresor, Garten, Auto in der Einfahrt).
+- **Interaktion per E** (server-autoritativ, siehe ADR-006): Türen (abgeschlossene knacken), Geldautomaten,
+  Kassen, Schubladen, Vitrinen, Safes, Schließfächer, Beute (Geld, Gold, Schmuck, Laptops …), Lichtschalter,
+  Fernseher, Kaffeemaschinen, stiller Alarm + Alarm-Reset. HUD: Prompt, Haltebalken, Beutezähler.
+- **Lebendige Welt:** Ampeln mit echten Phasen, Verkehr (fährt nur bei Grün), Vögel, Dampf aus Gullys und
+  Schornsteinen, flackernde Neon-Schilder, laufende Uhr, Deckenventilatoren, wiegende Bäume/Fahnen/Gardinen.
+- **Look:** CC0-Texturen (ambientCG: Holz, Marmor, Fliesen, Ziegel, Putz, Teppich), Schilder mit TextMeshPro
+  und OFL-Fonts (Cinzel, Bebas Neue, Pacifico) statt Pixel-Würfeln, Autos mit glänzendem Lack und Scheinwerfern,
+  Spots mit Schatten (kein Licht mehr durch Wände), Reflection Probe pro Innenraum, ACES-Tonemapping.
+
+**Probleme & Lösungen**
+
+| # | Problem | Ursache | Lösung |
+|---|---|---|---|
+| P14 | Böden/Wände innen dunkel und blaustichig | Eigenes Box-Mesh mit vertauschter Dreiecks-Wicklung → man sah die Innenseiten (Normalen vom Betrachter weg) | Wicklung korrigiert (Unity: sichtbare Seite = cross(b−a, c−a)) |
+| P15 | Innenräume spiegeln den Himmel | Eine große Reflection Probe für die ganze Straße | Eine Probe pro Gebäude (höhere Importance) |
+| P16 | Innenlicht kaum sichtbar, Decken schwarz | Spots fallen mit Abstand² ab; nur nach unten gerichtet | Faktor ×3 + schwaches Fülllicht je Lampe |
+| P17 | `additionalLightsShadowResolutionTier` nicht setzbar | Property ist read-only | Über `SerializedObject` (`m_AdditionalLightsShadowResolutionTier`) |
+| P18 | TMP-Ressourcen per `ImportPackage` nicht angekommen | asynchroner Import über MCP | `.unitypackage` (tar) direkt nach `Assets/TextMesh Pro` entpackt |
+| P19 | Mehrere MonoBehaviours in einer Datei | Unity verlangt Dateiname = Klassenname für Szenen-/Prefab-Referenzen | Eine Klasse pro Datei |
+| P20 | Bessere Autos | CC0-Alternativen (Quaternius) nur über Google Drive; Poly Pizza oft CC-BY + echte Marken | Kenney behalten, aufgewertet (Lack, Lichter, Kennzeichen, Maßstab) |
+
+**Test:** Play → Host: 180 vernetzte Objekte gespawnt, 10 Interaktionen über den Server geprüft (Tür, Schloss
+knacken, Vitrine, Diamanten, Tresortür, Alarm, Kassenschublade, Safe, TV, Licht), Beute zählt hoch,
+**0 Fehler**, ~126 fps im Editor (142 Lichter, 58 mit Schatten). **Noch nicht getestet: zweiter Client.**
+
+**Offen**
+- [ ] Mehrspieler-Test (Multiplayer Play Mode, 2–4 Clients): Türen/Loot synchron?
+- [ ] Teams (Wachen/Räuber) + Rechte (wer darf knacken/Alarm zurücksetzen)
+- [ ] Sound (Ambiente, Türen, Alarm, Verkehr) – aktuell komplett stumm
+- [ ] Beute tragen/abgeben (Fluchtwagen) statt sofort Geld
+- [ ] Baked GI / Adaptive Probe Volumes für weicheres Innenlicht
