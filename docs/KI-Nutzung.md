@@ -12,6 +12,7 @@ Grundlage für das KI-Verzeichnis der Hausarbeit. Eine Zeile pro nennenswertem E
 | 30.11.2026 | Paul | Claude Code | Git/LFS/Smart-Merge, README, CLAUDE.md, Push zu GitHub | Repo online | Paul entscheidet: Repo bleibt öffentlich |
 | 30.11.2026 | Paul | Claude Code + Unity-Skill `setup-vivox-voice-chat` | Abgleich des Voice-Codes mit offizieller Unity-Anleitung | Fehler gefunden (Join-Semantik) und behoben | Diff im Commit nachvollziehbar |
 | 30.11.2026 | Paul | Claude Code | Doku-Struktur, ADRs, Überblick Spieleentwicklung | `docs/` | Paul liest |
+| 30.11.2026 | Paul | Claude Code + MCP for Unity (Editor live) | Konsolenfehler „duplicate GlobalObjectIdHash“ (Player) beheben | Default-Prefab-Liste abgeschaltet/gelöscht, `ProjectSetup.cs` angepasst; Play-Test Host (LAN): 0 Fehler | Paul hat vorher Relay/Vivox am Bildschirm getestet; Diff im Commit |
 
 ## Beobachtungen (für die Auswertung)
 - KI arbeitet sehr schnell bei Boilerplate (Projektstruktur, Konfiguration, Standard-Code).

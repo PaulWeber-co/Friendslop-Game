@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using Friendslop.Chat;
 using Friendslop.Gameplay;
 using Friendslop.Networking;
@@ -7,6 +8,7 @@ using Friendslop.UI;
 using Friendslop.Voice;
 using Unity.Netcode;
 using Unity.Netcode.Components;
+using Unity.Netcode.Editor.Configuration;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -64,6 +66,7 @@ namespace Friendslop.EditorTools
         {
             EnsureFolders();
             ConfigurePlayerSettings();
+            DisableDefaultNetworkPrefabs();
             var pipeline = EnsureUrp();
             var mats = EnsureMaterials();
             var playerPrefab = CreatePlayerPrefab(mats.player);
@@ -74,6 +77,28 @@ namespace Friendslop.EditorTools
         }
 
         // ---------------------------------------------------------------- Ordner & Settings
+
+        const string DefaultNetworkPrefabsPath = "Assets/DefaultNetworkPrefabs.asset";
+
+        /// <summary>
+        /// NGO erzeugt sonst automatisch Assets/DefaultNetworkPrefabs.asset und hängt sie an jeden neuen
+        /// NetworkManager. Zusammen mit unserer NetworkPrefabs.asset ist Player dann doppelt registriert
+        /// ("duplicate GlobalObjectIdHash"). Wir verwenden nur Assets/_Project/Settings/NetworkPrefabs.asset.
+        /// </summary>
+        static void DisableDefaultNetworkPrefabs()
+        {
+            var settings = NetcodeForGameObjectsProjectSettings.instance;
+            if (settings.GenerateDefaultNetworkPrefabs)
+            {
+                settings.GenerateDefaultNetworkPrefabs = false;
+                // SaveSettings() ist internal – per Reflection aufrufen, damit die Einstellung auf Platte landet.
+                typeof(NetcodeForGameObjectsProjectSettings)
+                    .GetMethod("SaveSettings", BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?.Invoke(settings, null);
+            }
+            if (AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(DefaultNetworkPrefabsPath) != null)
+                AssetDatabase.DeleteAsset(DefaultNetworkPrefabsPath);
+        }
 
         static void EnsureFolders()
         {
@@ -310,8 +335,10 @@ namespace Friendslop.EditorTools
             nm.NetworkConfig.NetworkTransport = utp;
             nm.NetworkConfig.PlayerPrefab = playerPrefab;
             nm.NetworkConfig.ConnectionApproval = false;
-            if (!nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Contains(prefabList))
-                nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(prefabList);
+            // Nur unsere eigene Liste referenzieren (keine DefaultNetworkPrefabs, keine leeren Einträge).
+            var lists = nm.NetworkConfig.Prefabs.NetworkPrefabsLists;
+            lists.RemoveAll(l => l == null || l != prefabList);
+            if (!lists.Contains(prefabList)) lists.Add(prefabList);
             utp.SetConnectionData("127.0.0.1", 7777);
 
             // Spiel-Bootstrap (Menü, Voice, Chat, HUD)

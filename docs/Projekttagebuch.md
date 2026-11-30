@@ -57,3 +57,28 @@ Claude via MCP for Unity + Unity-Skills (ADR-005).
 - [ ] MCP for Unity im Editor starten und mit Claude Code testen
 - [ ] Team-Mitglieder ins Repo einladen, GitHub-Projects-Board anlegen
 - [ ] Game-Design: Kernschleife, Setting, Artstyle festlegen
+
+## 30.11.2026 · Paul + Claude (Claude Code über MCP for Unity) · Erster Editor-Test, Prefab-Fehler behoben
+
+**Bildschirm-Tests (Paul, im Editor)**
+- Unity Cloud ist verknüpft. Play → Host (Relay): **Join-Code wird erzeugt**, UGS-Login klappt,
+  **Vivox Positional- und Text-Kanal beigetreten**. Relay und Vivox funktionieren also grundsätzlich.
+- MCP for Unity läuft; Claude Code steuert den offenen Editor (Szene, Assets, Play Mode, Konsole) direkt.
+
+**Probleme & Lösungen**
+
+| # | Problem | Ursache | Lösung |
+|---|---|---|---|
+| P8 | Konsole: „NetworkPrefab (Player) has a duplicate GlobalObjectIdHash source entry value of: 4223943082“ und Warnung „[Netcode] Removing invalid prefabs from Network Prefab registration (SourceHash: 0, TargetHash: 0)“ | Netcode for GameObjects erzeugt standardmäßig `Assets/DefaultNetworkPrefabs.asset` und hängt sie an jeden neu angelegten NetworkManager. Unser Setup-Skript hat zusätzlich die eigene `Settings/NetworkPrefabs.asset` eingetragen → Player war doppelt registriert. Die Warnung ist eine Folge davon: NGO verwirft den doppelten Eintrag. | Project Settings → Netcode for GameObjects → „Generate Default Network Prefabs“ aus (`ProjectSettings/NetcodeForGameObjects.asset`), DefaultNetworkPrefabs aus dem NetworkManager in `Main.unity` entfernt und das Asset gelöscht. `ProjectSetup.cs` schaltet das Setting jetzt selbst ab, löscht die Default-Liste und lässt im NetworkManager nur unsere Liste zu – ein erneutes „Friendslop/Setup Basis-Szene“ erzeugt den Fehler nicht wieder. Konvention (CLAUDE.md): nur `Assets/_Project/Settings/NetworkPrefabs.asset`. |
+
+**Test nach dem Fix** (über MCP: Konsole geleert, Play, „Host (LAN)“ ausgelöst, Konsole gelesen, Stop):
+Host läuft, 1 Client verbunden, Player gespawnt, 1 registriertes Netzwerk-Prefab, Vivox-Kanäle beigetreten.
+**0 Fehler.** Übrig sind 2 harmlose Warnungen: MCP-for-Unity-WebSocket beim Wechsel in den Play Mode und
+„[Voice] Verlassen: Vivox SDK was uninitialized…“ beim Stoppen (Reihenfolge beim Herunterfahren).
+
+**Offen**
+- [x] Projekt im Editor öffnen, Play → Host (LAN) testen
+- [x] Unity Cloud verknüpfen, Relay/Vivox getestet
+- [x] MCP for Unity mit Claude Code testen
+- [ ] Zu zweit über Multiplayer Play Mode testen (Join per Code)
+- [ ] Vivox-Warnung beim Stoppen aufräumen (Leave vor Uninitialize)
