@@ -8,7 +8,7 @@ Grundlage für das KI-Verzeichnis der Hausarbeit. Eine Zeile pro nennenswertem E
 | 30.11.2026 | Paul | Claude (Claude-Projekt, Sprachnachricht) | „Alles einrichten, Grundstein legen, erklären“ | Projekt-Assistent zerlegt Auftrag in 8 Schritte und startet Claude Code auf dem Mac | Paul liest Statusberichte |
 | 30.11.2026 | Paul | Claude Code (Opus, ferngesteuert) | Tools prüfen/installieren (git-lfs, Unity Hub), Unity-LTS ermitteln | installiert bzw. ermittelt (6000.3.29f1) | Paul bestätigt Version im Hub (Screenshot) |
 | 30.11.2026 | Paul | Claude Code | Unity-Projekt + Pakete + Settings anlegen | `Packages/manifest.json`, ProjectSettings | ausstehend: erstes Öffnen im Editor |
-| 30.11.2026 | Paul | Claude Code | Grundgerüst-Code (Netcode, FPS-Controller, Vivox-Voice, Chat, Noise-Hook, Editor-Setup) | 11 C#-Dateien | KI prüft APIs gegen Paket-Quelltexte; Compile + Playtest durch Paul ausstehend |
+| 30.11.2026 | Paul | Claude Code | Grundgerüst-Code (Netcode, FPS-Controller, Vivox-Voice, Chat, Noise-Hook, Editor-Setup) | 11 C#-Dateien | KI prüft APIs gegen Paket-Quelltexte; Batch-Compile: 0 Fehler beim ersten Versuch; Playtest ausstehend |
 | 30.11.2026 | Paul | Claude Code | Git/LFS/Smart-Merge, README, CLAUDE.md, Push zu GitHub | Repo online | Paul entscheidet: Repo bleibt öffentlich |
 | 30.11.2026 | Paul | Claude Code + Unity-Skill `setup-vivox-voice-chat` | Abgleich des Voice-Codes mit offizieller Unity-Anleitung | Fehler gefunden (Join-Semantik) und behoben | Diff im Commit nachvollziehbar |
 | 30.11.2026 | Paul | Claude Code | Doku-Struktur, ADRs, Überblick Spieleentwicklung | `docs/` | Paul liest |

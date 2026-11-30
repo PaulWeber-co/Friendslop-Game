@@ -29,6 +29,10 @@ für einen Koop-Heist mit Proximity-Voice anlegen („Test/Mockup“ als Ausgang
 10. Offizielle Unity-Agent-Skills (37 Stück, u. a. `setup-vivox-voice-chat`, `build-multiplayer-game`)
     projektlokal für Claude Code installiert (`.claude/skills`).
 11. Dokumentationsstruktur (`docs/`) angelegt – Grundlage für die Hausarbeit.
+12. Erster Import im Batchmode (`Tools/unity-batch.sh setup`): alle Pakete inkl. MCP for Unity aufgelöst,
+    **0 Compile-Fehler**, Szene `Main`, Player-Prefab, URP-Asset und NetworkPrefabs erzeugt. Zweiter
+    Compile-Lauf nach Umstellung auf Input System „Both“: ebenfalls fehlerfrei (≈ 40 s).
+13. Speicher aufgeräumt: abgebrochene Downloads (Hub), Installer, Homebrew-Cache.
 
 **Probleme & Lösungen**
 
@@ -47,7 +51,8 @@ Relay (ADR-002), Vivox für Voice/Chat (ADR-003), GitHub + LFS statt Unity Versi
 Claude via MCP for Unity + Unity-Skills (ADR-005).
 
 **Offen**
-- [ ] Projekt in Unity öffnen, `Friendslop → Setup Basis-Szene`, Compile-Check (`Tools/unity-batch.sh`)
+- [x] Basis-Szene erzeugt, Compile-Check fehlerfrei
+- [ ] Projekt im Editor öffnen, Play → Host (LAN) testen; zu zweit über Multiplayer Play Mode
 - [ ] Unity Cloud: Projekt-ID verknüpfen, Relay/Lobby/Vivox aktivieren
 - [ ] MCP for Unity im Editor starten und mit Claude Code testen
 - [ ] Team-Mitglieder ins Repo einladen, GitHub-Projects-Board anlegen
