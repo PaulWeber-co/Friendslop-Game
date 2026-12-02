@@ -28,6 +28,8 @@ namespace Friendslop.Gameplay
         bool Open => IsSpawned && m_Open.Value;
 
         public override bool IsAvailable => !Open || canClose;
+        public override MinigameType Minigame => Open ? MinigameType.None : minigame;
+        public override float HoldTime => Open ? 0f : (minigame != MinigameType.None ? 0f : holdTime);
 
         public override string Prompt
         {

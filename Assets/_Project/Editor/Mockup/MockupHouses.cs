@@ -394,8 +394,8 @@ namespace Friendslop.EditorTools.Mockup
             BoxMM(t, "Counter", new Vector3(0.15f, F, 4.4f), new Vector3(3.4f, F + 1.0f, 5.1f), "woodLight");
             BoxMM(t, "CounterTop", new Vector3(0.15f, F + 1.0f, 4.35f), new Vector3(3.45f, F + 1.05f, 5.15f), "steelDark");
             Props.CashRegister(t, new Vector3(1.6f, F + 1.05f, 4.75f), 180f, 220, "Späti-Kasse");
-            Box(t, "Lottery", new Vector3(2.7f, F + 1.25f, 4.6f), new Vector3(0.5f, 0.4f, 0.12f), "yellow", false);
-            Text(t, "LottoText", "LOTTO", new Vector3(2.7f, F + 1.3f, 4.53f), 0.12f, new Color(0.8f, 0.1f, 0.1f), "sans");
+            Props.LottoKiosk(t, new Vector3(2.75f, F + 1.05f, 4.62f), 0f, true, "Lotto-Terminal");
+            Props.ScratchMachine(t, new Vector3(4.3f, F, 0.45f), 180f);
             for (int i = 0; i < 4; i++)
                 BoxMM(t, "Candy", new Vector3(0.4f + i * 0.25f, F + 1.05f, 4.4f), new Vector3(0.6f + i * 0.25f, F + 1.2f, 4.6f), new[] { "red", "yellow", "blue", "pink" }[i], false);
             Props.Shelf(t, new Vector3(1.8f, F, 6.15f), 0f, 3.2f, 2.2f, false, 5);
@@ -813,7 +813,7 @@ namespace Friendslop.EditorTools.Mockup
             Props.Plant(t, new Vector3(4.6f, F, -0.4f), 0.8f);
             // Einfahrt + Auto
             BoxMM(t, "Driveway", new Vector3(-3.6f, 0.0f, -2f), new Vector3(-0.3f, 0.03f, 8f), "concrete", false);
-            Props.Car(t, "suv", new Vector3(-1.95f, 0.03f, 3f), 180f, false, out _);
+            Cars.Build(t, "suv", "green", new Vector3(-1.95f, 0.03f, 3f), 180f, false, out _);
             // Garten hinten
             BoxMM(t, "Garden", new Vector3(-0.2f, 0, D + 0.05f), new Vector3(W + 0.2f, 0.03f, D + 6f), "grass", false);
             Picket(t, new Vector3(-0.2f, 0, D + 6f), new Vector3(W + 0.2f, 0, D + 6f));
@@ -833,6 +833,84 @@ namespace Friendslop.EditorTools.Mockup
             BoxMM(t, "Patio", new Vector3(7f, 0, D + 0.05f), new Vector3(11.5f, 0.05f, D + 2f), "stone", false);
             Furn("chair", t, new Vector3(7.8f, 0.05f, D + 1.2f), 200f);
             Props.RoundTable(t, new Vector3(8.6f, 0.05f, D + 1.1f), 0.45f, 0.72f, "white");
+
+            SetStaticSmart(root);
+            return root;
+        }
+
+        // ================================================================ 6) Waschsalon (neben der Bank)
+
+        /// <summary>
+        /// Waschsalon "Sauber & Co." direkt an der Ostwand der Bank. Vorne rund um die Uhr offen, hinten ein
+        /// Lagerraum – dort hat jemand schon angefangen, die Wand zur Bank aufzustemmen ("Plan B").
+        /// </summary>
+        public static GameObject Laundromat()
+        {
+            const float W = 8f, D = 18f, F = 0.3f, H = 3.2f;
+            var root = new GameObject("Waschsalon");
+            var t = root.transform;
+            float top = F + H;
+            Shell(t, W, D, F, H, "tilesWall", "plasterSage",
+                new[] { Shop(0.4f, 3.4f, F + 0.5f, F + 2.6f), DoorHole(3.9f, 5.1f, F, F + 2.3f), Shop(5.6f, 7.6f, F + 0.5f, F + 2.6f) },
+                new[] { DoorHole(6f, 7f, F, F + 2.2f) },
+                new[] { Opening(14.6f, 16.2f, F, F + 2.4f) },
+                new[] { Win(2f, 4f, F + 1.0f, F + 2.3f), Win(6f, 8f, F + 1.0f, F + 2.3f), Win(13f, 15f, F + 1.2f, F + 2.3f) });
+            FloorFinish(t, 0.15f, 0.15f, W - 0.15f, 11f, F, "tiles");
+            FloorFinish(t, 0.15f, 11f, W - 0.15f, D - 0.15f, F, "concrete");
+            UpperFloors(t, W, D, top + 0.25f, 2, 2.9f, "plasterSage", new[] { 1.5f, 4f, 6.5f }, new[] { 3f, 8f, 13f }, false, true, 66);
+            Wall(t, "Wall_Back", true, 0.15f, W - 0.15f, 11f, 0.15f, F, top, "plaster", null, 0, DoorHole(5.5f, 6.5f, F, F + 2.2f));
+            Props.Door(t, "FrontDoor", new Vector3(3.9f, F, 0f), 0f, 1.2f, 2.3f, 95f, "steelDark", false, "Eingang", true);
+            Props.Door(t, "StorageDoor", new Vector3(5.5f, F, 11f), 0f, 1f, 2.2f, -95f, "steel", true, "Personal", false, 2.5f);
+            Props.Door(t, "BackDoor", new Vector3(6f, F, D), 0f, 1f, 2.2f, -95f, "steelDark", true, "Hintertür");
+
+            // Waschmaschinen + Trockner
+            for (int i = 0; i < 8; i++)
+            {
+                var wm = Furn("washer", t, new Vector3(W - 0.55f, F, 1.2f + i * 0.85f), 90f);
+                Cyl(t, "Porthole", new Vector3(W - 0.94f, F + 0.5f, 1.2f + i * 0.85f), 0.2f, 0.02f, "glassTint", false, new Vector3(0, 0, 90));
+            }
+            for (int i = 0; i < 4; i++)
+                Furn("washerDryerStacked", t, new Vector3(0.55f, F, 2.0f + i * 0.85f), -90f);
+            BoxMM(t, "FoldTable", new Vector3(3f, F, 4.5f), new Vector3(5f, F + 0.9f, 7.5f), "white");
+            for (int i = 0; i < 5; i++)
+                BoxMM(t, "Laundry", new Vector3(3.2f + (i % 2) * 0.8f, F + 0.9f, 4.8f + i * 0.5f), new Vector3(3.8f + (i % 2) * 0.8f, F + 1.0f + (i % 3) * 0.04f, 5.2f + i * 0.5f),
+                    new[] { "pink", "blue", "white", "yellow", "teal" }[i], false);
+            Cyl(t, "Basket", new Vector3(4.6f, F + 1.05f, 7.1f), 0.25f, 0.3f, "white", false);
+            for (int i = 0; i < 3; i++) Furn("chair", t, new Vector3(1.2f + i * 0.6f, F, 0.7f), 180f);
+            Props.Television(t, new Vector3(4f, F + 2.0f, 10.85f), 0f, true, false);
+            // Getränkeautomat + Münzwechsler
+            BoxMM(t, "Vending", new Vector3(0.3f, F, 9.2f), new Vector3(1.2f, F + 1.9f, 10.8f), "red");
+            BoxMM(t, "VendingGlass", new Vector3(1.2f, F + 0.6f, 9.4f), new Vector3(1.22f, F + 1.7f, 10.4f), "fridgeGlow", false);
+            Props.CashRegister(t, new Vector3(1.0f, F + 1.0f, 8.5f), -90f, 90, "Münzwechsler");
+            BoxMM(t, "ChangerStand", new Vector3(0.6f, F, 8.2f), new Vector3(1.4f, F + 1.0f, 8.8f), "steelDark");
+            Neon(t, "WASCHSALON 24h", new Vector3(1.9f, F + 2.25f, 0.25f), 0.22f, new Color(0.3f, 0.95f, 1f));
+            var tubes = new List<(Light, Renderer)>();
+            foreach (float z in new[] { 2.5f, 6f, 9.5f })
+                tubes.Add(CeilingLight(t, new Vector3(4f, top, z), Cold, 4.5f, 6f, false, z > 5f && z < 7f));
+            Props.LightSwitch(t, new Vector3(3.6f, F + 1.3f, 0.16f), 180f, tubes, "Licht Waschsalon");
+            Text(t, "Notice", "Bitte Maschinen nach Gebrauch\nleeren! – Die Geschäftsführung", new Vector3(4.5f, F + 1.5f, 10.92f), 0.09f, new Color(0.2f, 0.2f, 0.2f), "sans");
+
+            // Lagerraum: angefangener Durchbruch zur Bank
+            Cyl(t, "Boiler", new Vector3(6.8f, F + 1.0f, 16.8f), 0.5f, 2f, "steel");
+            for (int i = 0; i < 3; i++) Furn("bookcaseOpen", t, new Vector3(W - 0.45f, F, 12.0f + i * 0.85f), 90f);
+            for (int i = 0; i < 9; i++)
+                Cyl(t, "Detergent", new Vector3(W - 0.45f + ((i % 3) - 1) * 0.2f, F + 0.95f + (i / 3) * 0.42f, 12.0f), 0.06f, 0.22f, new[] { "blue", "orange", "green" }[i % 3], false);
+            BoxMM(t, "Cart", new Vector3(3f, F + 0.15f, 12f), new Vector3(4f, F + 0.85f, 13f), "steel");
+            foreach (var (rx, rz, s) in new[] { (0.6f, 14.4f, 0.35f), (0.9f, 15.0f, 0.25f), (0.5f, 16.3f, 0.3f), (1.1f, 15.8f, 0.2f), (0.7f, 15.4f, 0.4f) })
+                Box(t, "Rubble", new Vector3(rx, F + s / 2f, rz), Vector3.one * s, "rubble", false).transform.localRotation = Quaternion.Euler(rz * 30f, rx * 50f, 0);
+            Box(t, "Drill", new Vector3(1.3f, F + 0.12f, 14.2f), new Vector3(0.45f, 0.18f, 0.15f), "orange", false);
+            BoxMM(t, "PlanPaper", new Vector3(0.16f, F + 1.4f, 12.6f), new Vector3(0.18f, F + 2.1f, 13.6f), "cream", false);
+            Text(t, "Plan", "PLAN B:\nTRESOR →", new Vector3(0.19f, F + 1.75f, 13.1f), 0.12f, new Color(0.7f, 0.1f, 0.1f), "sans", 0f, null, -90f);
+            var bulb = Sphere(t, "Bulb", new Vector3(3f, top - 0.4f, 15f), Vector3.one * 0.12f, "lampGlow").GetComponent<Renderer>();
+            Cyl(t, "BulbCable", new Vector3(3f, top - 0.17f, 15f), 0.008f, 0.35f, "black", false);
+            var bl = Point(t, "StorageBulb", new Vector3(3f, top - 0.55f, 15f), Warm, 6f, 2.5f);
+            Set(bl.gameObject.AddComponent<LightFlicker>(), ("style", LightFlicker.Style.Neon), ("targetLight", bl));
+            Props.LightSwitch(t, new Vector3(6.75f, F + 1.3f, 11.09f), 0f, Lamps((bl, bulb)), "Licht Lager");
+
+            // Außen
+            SignBoard(t, new Vector3(W / 2f, F + 3.0f, -0.2f), 6.5f, 0.7f, "teal", "WASCHSALON", "sans", Color.white, 0.5f, 0.03f);
+            Awning(t, 0.2f, W - 0.2f, F + 2.7f, 1.1f, "teal", "white");
+            Box(t, "Downpipe", new Vector3(-0.05f, (F + top) / 2f, -0.05f), new Vector3(0.12f, top + 3f, 0.12f), "steel", false);
 
             SetStaticSmart(root);
             return root;

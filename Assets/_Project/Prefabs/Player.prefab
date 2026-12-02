@@ -504,6 +504,7 @@ MonoBehaviour:
   jumpHeight: 1.1
   gravity: -20
   acceleration: 12
+  climbSpeed: 2.6
   standHeight: 1.8
   crouchHeight: 1.1
   standEyeHeight: 1.6

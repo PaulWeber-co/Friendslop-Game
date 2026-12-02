@@ -1,3 +1,4 @@
+using Friendslop.Gameplay;
 using Friendslop.Player;
 using Friendslop.Voice;
 using UnityEngine;
@@ -48,7 +49,7 @@ namespace Friendslop.UI
         void DrawInteraction(float cx, float cy)
         {
             var it = PlayerInteractor.Local;
-            if (it == null || it.Focus == null) return;
+            if (it == null || it.Focus == null || MinigameRunner.IsOpen) return;
             m_PromptStyle ??= new GUIStyle(GUI.skin.label)
             {
                 richText = true, fontSize = 17, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold
@@ -56,8 +57,9 @@ namespace Friendslop.UI
             m_White ??= Texture2D.whiteTexture;
 
             var focus = it.Focus;
-            bool hold = focus.HoldTime > 0f;
-            string key = hold ? "[E halten]" : "[E]";
+            bool game = focus.Minigame != MinigameType.None;
+            bool hold = !game && focus.HoldTime > 0f;
+            string key = game ? "[E] ▶" : hold ? "[E halten]" : "[E]";
             string text = focus.IsAvailable ? $"<color=#ffd75e>{key}</color>  {focus.Prompt}" : $"<color=#ffffff99>{focus.Prompt}</color>";
 
             var r = new Rect(cx - 300, cy + 26, 600, 28);

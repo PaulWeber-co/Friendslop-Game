@@ -187,7 +187,9 @@ Szenen lassen sich schlecht mergen. Deshalb hat jede Szene genau **eine** verant
 ## Mockup „Bank-Kreuzung“ & Fremd-Assets
 
 Szene `Scenes/Bank_Kreuzung.unity` öffnen → Play → *Host (LAN)*. Räuber starten draußen beim Fluchtwagen,
-Wachen in der Bank. **E** benutzt Dinge (Türen, Geldautomat, Kassen, Safes, Beute, Licht, TV, Alarm).
+Wachen in der Bank. **E** benutzt Dinge (Türen, Geldautomat, Kassen, Safes, Beute, Licht, TV, Alarm) – vieles startet
+ein **Minispiel** (Esc bricht ab). Sechs Wege in die Bank stehen auf der Tafel am Fluchtwagen (Dach, Keller über die
+Kanalisation, Lüftungsschacht, Waschsalon …). Lotto spielen: Lotto-Terminal in Bank oder Späti (erst Geld abheben).
 Neu erzeugen: Menü **Friendslop → Mockup: Bank-Kreuzung bauen** (überschreibt Szene und Prefabs unter
 `Prefabs/Mockup`).
 

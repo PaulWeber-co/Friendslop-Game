@@ -29,16 +29,21 @@ namespace Friendslop.EditorTools.Mockup
             var life = Group(city, "Life", Vector3.zero);
             float y = TileH;
 
-            BoxMM(city, "Ground", new Vector3(-150, -0.2f, -150), new Vector3(150, -0.01f, 150), "grass");
+            // Boden nur außerhalb des Kachelbereichs (darunter liegen Kanalisation und Bankkeller)
+            const float inner = 52f, outer = 150f;
+            BoxMM(city, "Ground_N", new Vector3(-outer, -0.2f, inner), new Vector3(outer, -0.01f, outer), "grass");
+            BoxMM(city, "Ground_S", new Vector3(-outer, -0.2f, -outer), new Vector3(outer, -0.01f, -inner), "grass");
+            BoxMM(city, "Ground_E", new Vector3(inner, -0.2f, -inner), new Vector3(outer, -0.01f, inner), "grass");
+            BoxMM(city, "Ground_W", new Vector3(-outer, -0.2f, -inner), new Vector3(-inner, -0.01f, inner), "grass");
             for (int i = -9; i <= 9; i++)
             for (int j = -9; j <= 9; j++)
             {
                 var p = new Vector3(i * CityScale, 0, j * CityScale);
-                bool inner = Mathf.Abs(i) <= 6 && Mathf.Abs(j) <= 6;
+                bool innerCell = Mathf.Abs(i) <= 6 && Mathf.Abs(j) <= 6;
                 if (i == 0 && j == 0) Place("CityRoads/road-crossroad-path", roads, p, 0, CityScale, true, false);
                 else if (j == 0) Place("CityRoads/road-straight", roads, p, 0, CityScale, true, false);
                 else if (i == 0) Place("CityRoads/road-straight", roads, p, 90, CityScale, true, false);
-                else if (inner) Place("CityRoads/tile-low", roads, p, 0, CityScale, true, false);
+                else if (innerCell && !CutCell(roads, p)) Place("CityRoads/tile-low", roads, p, 0, CityScale, true, false);
             }
 
             // --- Lückenfüller (nicht begehbar), realistischer Maßstab
@@ -58,16 +63,20 @@ namespace Friendslop.EditorTools.Mockup
                 Place("CitySuburban/tree-small", props, new Vector3(x + 3.5f, y, z - 2f), x * 7f, BuildingScale * 1.2f, false);
             }
 
-            // --- Parkplatz neben der Bank
-            BoxMM(props, "ParkingLot", new Vector3(34f, y, 6f), new Vector3(44f, y + 0.03f, 30f), "asphalt", false);
-            for (int k = 0; k < 5; k++)
-                BoxMM(props, "ParkingLine", new Vector3(34.5f, y + 0.03f, 8f + k * 5f), new Vector3(43.5f, y + 0.04f, 8.12f + k * 5f), "white", false);
-            Props.Car(props, "suv-luxury", new Vector3(39f, y + 0.03f, 10.5f), 90f, false, out _);
-            Props.Car(props, "sedan-sports", new Vector3(39.5f, y + 0.03f, 15.5f), -90f, false, out _);
-            Props.Car(props, "police", new Vector3(39f, y + 0.03f, 20.5f), 90f, false, out _);
-            Props.Car(props, "taxi", new Vector3(39.5f, y + 0.03f, 25.5f), -90f, false, out _);
-            // Fluchtwagen der Räuber: halb auf dem Gehweg (SW)
-            Props.Car(props, "van", new Vector3(-28f, y, -5.7f), 90f, false, out _).name = "GetawayVan";
+            // --- Geparkte Autos
+            Cars.Build(props, "police", "white", new Vector3(37.5f, y, 6.2f), -90f, false, out _).name = "PoliceCar";
+            Cars.Build(props, "van", "white", new Vector3(-28f, y, -5.9f), 90f, false, out _).name = "GetawayVan";
+            Cars.Build(props, "hatch", "teal", new Vector3(42.5f, y, 20f), 0f, false, out _);
+            Cars.Build(props, "sedan", "beige", new Vector3(42.5f, y, 26f), 180f, false, out _);
+            // Einbruchsplan der Räuber am Fluchtwagen
+            var board = Group(props, "HeistPlan", new Vector3(-22.6f, y, -6.2f), 90f);
+            foreach (float bx in new[] { -0.9f, 0.9f }) Cyl(board, "Leg", new Vector3(bx, 0.9f, 0.05f), 0.03f, 1.8f, "steelDark", false);
+            Box(board, "Board", new Vector3(0, 1.35f, 0), new Vector3(2.1f, 1.3f, 0.05f), "white");
+            Text(board, "Title", "EINBRUCHSPLAN", new Vector3(0, 1.82f, -0.03f), 0.16f, new Color(0.8f, 0.1f, 0.1f), "sans");
+            Text(board, "Routes",
+                "1  Vorne rein, Personaltür knacken\n2  Hintertür (Gasse)\n3  Feuerleiter → Dachluke\n4  Lüftungsschacht (ducken!)\n5  Gully an der Baustelle → Keller\n6  Waschsalon → Tresorwand bohren\n+  Stromkasten: Licht, Kameras, Alarm 90 s aus",
+                new Vector3(0f, 1.16f, -0.03f), 0.085f, new Color(0.1f, 0.1f, 0.3f), "sans", 0f, null, 0f, TMPro.TextAlignmentOptions.Left, 1.9f);
+            BoxMM(props, "SideLot", new Vector3(41f, y, 16f), new Vector3(44.5f, y + 0.02f, 30f), "asphalt", false);
 
             // --- Laternen
             foreach (float x in new[] { -40f, -27f, -14f, 36f }) Props.StreetLamp(lamps, new Vector3(x, y, 4.6f), 0f);
@@ -82,7 +91,7 @@ namespace Friendslop.EditorTools.Mockup
             Props.TrafficLight(props, new Vector3(-5.2f, y, 5.2f), 180f, TrafficAxis.Z);
 
             // --- Verkehr
-            string[] models = { "sedan", "taxi", "hatchback-sports", "suv", "van", "delivery", "sedan-sports", "garbage-truck", "police", "suv-luxury", "sedan", "taxi" };
+            string[] models = { "sedan", "taxi", "hatch", "suv", "van", "sedan", "hatch", "suv", "police", "sedan", "taxi", "hatch" };
             var lanes = new[]
             {
                 (TrafficAxis.X, new Vector3(0, 0.02f, -1.6f), Vector3.right),
@@ -98,8 +107,8 @@ namespace Friendslop.EditorTools.Mockup
                 for (int k = 0; k < 3; k++)
                 {
                     var holder = Group(traffic, $"TrafficCar_{l}_{k}", center);
-                    var car = Props.Car(holder, models[m++ % models.Length], Vector3.zero, 0f, true, out var wheels);
-                    foreach (var c in car.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+                    var car = Cars.Build(holder, models[m % models.Length], Cars.Palette[(m * 5) % Cars.Palette.Length].name, Vector3.zero, 0f, true, out var wheels, false);
+                    m++;
                     var tc = holder.gameObject.AddComponent<TrafficCar>();
                     Set(tc, ("axis", axis), ("laneCenter", center), ("direction", dir), ("speed", 8.5f + (k + l) % 3),
                         ("crossOffset", 2.8f + k * 2.6f + l * 0.4f), ("wheels", wheels), ("visual", car));
@@ -121,7 +130,8 @@ namespace Friendslop.EditorTools.Mockup
             var postbox = Group(props, "PostBox", new Vector3(-8f, y, -5.2f));
             Cyl(postbox, "Post", new Vector3(0, 0.45f, 0), 0.05f, 0.9f, "steelDark", false);
             BoxMM(postbox, "Box", new Vector3(-0.25f, 0.9f, -0.2f), new Vector3(0.25f, 1.5f, 0.2f), "yellow");
-            Construction(props, new Vector3(9f, y, -6f));
+            Construction(props, new Vector3(8.3f, y, -6.5f));
+            BuildSewer(city);
 
             // --- Bäume (wiegen sich leicht)
             foreach (var (x, z) in new[] { (-6.2f, 27.5f), (-6.2f, 34.5f), (-6.2f, 41f), (-6.2f, -27.5f), (-6.2f, -34.5f), (-6.2f, -41f),
@@ -209,15 +219,104 @@ namespace Friendslop.EditorTools.Mockup
             Cyl(t, "Bin", new Vector3(0, 0.75f, -0.18f), 0.2f, 0.55f, "orange");
         }
 
+        /// <summary>Baustelle rund um den offenen Gully (Einstieg in die Kanalisation).</summary>
         static void Construction(Transform p, Vector3 pos)
         {
             var t = Group(p, "Construction", pos);
-            Place("CityRoads/construction-barrier", t, new Vector3(-2f, 0, -0.5f), 0f, BuildingScale);
-            Place("CityRoads/construction-barrier", t, new Vector3(1f, 0, -0.5f), 0f, BuildingScale);
-            Place("CityRoads/construction-light", t, new Vector3(3f, 0, -0.5f), 0f, BuildingScale, false);
-            for (int k = 0; k < 4; k++)
-                Place("CityRoads/construction-cone", t, new Vector3(-3f + k * 1.3f, 0, 1.0f), k * 20f, BuildingScale, false);
-            Point(t, "WarningLight", new Vector3(3f, 1.3f, -0.5f), new Color(1f, 0.6f, 0.1f), 3f, 1.5f);
+            Place("CityRoads/construction-barrier", t, new Vector3(0f, 0, 1.6f), 0f, BuildingScale);
+            Place("CityRoads/construction-barrier", t, new Vector3(-2.2f, 0, 0.3f), 90f, BuildingScale);
+            Place("CityRoads/construction-light", t, new Vector3(1.8f, 0, 1.6f), 0f, BuildingScale, false);
+            for (int k = 0; k < 5; k++)
+            {
+                float a = -0.4f + k * 0.5f;
+                Place("CityRoads/construction-cone", t, new Vector3(Mathf.Cos(a) * 1.8f, 0, -Mathf.Sin(a) * 1.8f), k * 20f, BuildingScale, false);
+            }
+            Point(t, "WarningLight", new Vector3(1.8f, 1.3f, 1.6f), new Color(1f, 0.6f, 0.1f), 3f, 1.5f);
+            var sign = Group(t, "Sign", new Vector3(-1.6f, 0, -1.4f), 30f);
+            Cyl(sign, "Pole", new Vector3(0, 0.6f, 0), 0.03f, 1.2f, "steel", false);
+            Box(sign, "Plate", new Vector3(0, 1.3f, 0), new Vector3(0.6f, 0.5f, 0.02f), "yellow", false);
+            Text(sign, "Txt", "KANALARBEITEN", new Vector3(0, 1.28f, -0.015f), 0.07f, Color.black, "sans");
+        }
+
+        // ================================================================ Kanalisation
+
+        static readonly Rect ShaftHole = new Rect(7.7f, -7.1f, 1.2f, 1.2f);   // Welt x/z
+        const float SewerFloor = -3.3f, SewerCeil = -0.9f;
+        const float SewerX0 = 7.2f, SewerX1 = 9.4f, SewerZ0 = -7.4f, SewerZ1 = 27.0f;
+
+        /// <summary>Löcher in der Gehweg-Ebene: Gullyschacht + Kellertreppe der Bank.</summary>
+        static Rect[] Holes => new[] { ShaftHole, new Rect(8f + 13.2f, 10f + 14.0f, 1.2f, 5.6f) };
+
+        /// <summary>Ersetzt eine Gehwegkachel durch Boxen mit Loch, falls ein Loch in der Zelle liegt.</summary>
+        static bool CutCell(Transform parent, Vector3 center)
+        {
+            var cell = new Rect(center.x - CityScale / 2f, center.z - CityScale / 2f, CityScale, CityScale);
+            foreach (var h in Holes)
+            {
+                if (!cell.Overlaps(h)) continue;
+                float hx0 = Mathf.Max(h.x, cell.x), hx1 = Mathf.Min(h.xMax, cell.xMax), hz0 = Mathf.Max(h.y, cell.y), hz1 = Mathf.Min(h.yMax, cell.yMax);
+                var g = Group(parent, "CutTile", Vector3.zero);
+                if (hx0 > cell.x) BoxMM(g, "A", new Vector3(cell.x, 0, cell.y), new Vector3(hx0, TileH, cell.yMax), "sidewalk");
+                if (hx1 < cell.xMax) BoxMM(g, "B", new Vector3(hx1, 0, cell.y), new Vector3(cell.xMax, TileH, cell.yMax), "sidewalk");
+                if (hz0 > cell.y) BoxMM(g, "C", new Vector3(hx0, 0, cell.y), new Vector3(hx1, TileH, hz0), "sidewalk");
+                if (hz1 < cell.yMax) BoxMM(g, "D", new Vector3(hx0, 0, hz1), new Vector3(hx1, TileH, cell.yMax), "sidewalk");
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Kanalisation: Gully an der Baustelle (SE-Ecke) → Leiter → Tunnel unter der Straße nach Norden →
+        /// marode Kellerwand der Bank (aufbrechen → Bankkeller → Treppe in den Flur).
+        /// </summary>
+        static void BuildSewer(Transform city)
+        {
+            var t = Group(city, "Sewer", Vector3.zero);
+            float wt = 0.3f;
+            // Boden: zwei Laufwege + Rinne mit Wasser
+            BoxMM(t, "Walk_W", new Vector3(SewerX0, SewerFloor - 0.3f, SewerZ0), new Vector3(8.0f, SewerFloor, SewerZ1), "concrete");
+            BoxMM(t, "Walk_E", new Vector3(8.6f, SewerFloor - 0.3f, SewerZ0), new Vector3(SewerX1 + wt, SewerFloor, SewerZ1), "concrete");
+            BoxMM(t, "Channel", new Vector3(8.0f, SewerFloor - 0.5f, SewerZ0), new Vector3(8.6f, SewerFloor - 0.2f, SewerZ1), "concrete");
+            BoxMM(t, "Water", new Vector3(8.0f, SewerFloor - 0.2f, SewerZ0), new Vector3(8.6f, SewerFloor - 0.12f, SewerZ1), "water", false);
+            // Wände, Decke (mit Schachtöffnung)
+            BoxMM(t, "Wall_W", new Vector3(SewerX0 - wt, SewerFloor - 0.5f, SewerZ0 - wt), new Vector3(SewerX0, SewerCeil, SewerZ1 + wt), "bricksDark");
+            BoxMM(t, "Wall_E1", new Vector3(SewerX1, SewerFloor - 0.5f, SewerZ0 - wt), new Vector3(SewerX1 + wt, SewerCeil, 25.4f), "bricksDark");
+            BoxMM(t, "Wall_E2", new Vector3(SewerX1, SewerFloor - 0.5f, 27.0f), new Vector3(SewerX1 + wt, SewerCeil, SewerZ1 + wt), "bricksDark");
+            BoxMM(t, "Wall_S", new Vector3(SewerX0, SewerFloor - 0.5f, SewerZ0 - wt), new Vector3(SewerX1, SewerCeil, SewerZ0), "bricksDark");
+            BoxMM(t, "Wall_N", new Vector3(SewerX0, SewerFloor - 0.5f, SewerZ1), new Vector3(SewerX1, SewerCeil, SewerZ1 + wt), "bricksDark");
+            var h = ShaftHole;
+            BoxMM(t, "Ceil_A", new Vector3(SewerX0 - wt, SewerCeil, SewerZ0 - wt), new Vector3(SewerX1 + wt, SewerCeil + 0.3f, h.y), "concrete");
+            BoxMM(t, "Ceil_B", new Vector3(SewerX0 - wt, SewerCeil, h.yMax), new Vector3(SewerX1 + wt, SewerCeil + 0.3f, SewerZ1 + wt), "concrete");
+            BoxMM(t, "Ceil_C", new Vector3(SewerX0 - wt, SewerCeil, h.y), new Vector3(h.x, SewerCeil + 0.3f, h.yMax), "concrete");
+            BoxMM(t, "Ceil_D", new Vector3(h.xMax, SewerCeil, h.y), new Vector3(SewerX1 + wt, SewerCeil + 0.3f, h.yMax), "concrete");
+            // Schacht bis zur Straße
+            BoxMM(t, "Shaft_S", new Vector3(h.x - 0.15f, SewerCeil + 0.3f, h.y - 0.15f), new Vector3(h.xMax + 0.15f, 0f, h.y), "concrete");
+            BoxMM(t, "Shaft_N", new Vector3(h.x - 0.15f, SewerCeil + 0.3f, h.yMax), new Vector3(h.xMax + 0.15f, 0f, h.yMax + 0.15f), "concrete");
+            BoxMM(t, "Shaft_W", new Vector3(h.x - 0.15f, SewerCeil + 0.3f, h.y), new Vector3(h.x, 0f, h.yMax), "concrete");
+            BoxMM(t, "Shaft_E", new Vector3(h.xMax, SewerCeil + 0.3f, h.y), new Vector3(h.xMax + 0.15f, 0f, h.yMax), "concrete");
+            Props.Ladder(t, new Vector3(h.center.x, SewerFloor, h.y + 0.25f), 180f, TileH - SewerFloor, 0.9f, "steel");
+            // Gullydeckel (anheben → Loch frei)
+            var (go, cover) = Net<LootContainer>(t, "ManholeCover", new Vector3(h.center.x, TileH, h.center.y));
+            var lid = Group(go.transform, "Lid", Vector3.zero);
+            var disc = Cyl(lid, "Disc", new Vector3(0, 0.025f, 0), 0.62f, 0.05f, "steelDark", false);
+            lid.gameObject.AddComponent<BoxCollider>().size = new Vector3(1.25f, 0.06f, 1.25f);
+            for (int k = 0; k < 4; k++) Box(lid, "Rib", new Vector3(0, 0.055f, -0.3f + k * 0.2f), new Vector3(0.9f, 0.01f, 0.04f), "steel", false);
+            Set(cover, ("displayName", "Gullydeckel"), ("verb", "anheben"), ("holdTime", 1.2f), ("noiseLoudness", 0.3f),
+                ("movingPart", lid), ("openOffset", new Vector3(1.1f, 0, 0.3f)), ("canClose", true));
+            // Licht, Rohre, Deko
+            for (float z = -4f; z < SewerZ1; z += 7f)
+            {
+                Box(t, "LampCage", new Vector3(SewerX0 + 0.08f, -1.4f, z), new Vector3(0.12f, 0.2f, 0.2f), "lampGlow", false);
+                var l = Point(t, "SewerLight", new Vector3(SewerX0 + 0.5f, -1.5f, z), new Color(1f, 0.78f, 0.45f), 7f, 1.6f);
+                if (z > 10f && z < 12f) Set(l.gameObject.AddComponent<LightFlicker>(), ("style", LightFlicker.Style.Neon), ("targetLight", l));
+            }
+            for (int k = 0; k < 2; k++)
+                Cyl(t, "Pipe", new Vector3(SewerX1 - 0.2f, -1.3f - k * 0.25f, (SewerZ0 + 25f) / 2f), 0.09f, 25f - SewerZ0, k == 0 ? "steel" : "brass", false, new Vector3(90, 0, 0));
+            Text(t, "Graffiti", "FRIENDSLOP WAR HIER", new Vector3(SewerX0 + 0.01f, -2.0f, 5f), 0.35f, new Color(1f, 0.3f, 0.7f), "sans", 0f, null, -90f);
+            Text(t, "Arrow", "BANK →", new Vector3(SewerX0 + 0.01f, -2.0f, 22f), 0.4f, new Color(1f, 0.85f, 0.2f), "sans", 0f, null, -90f);
+            Text(t, "Sign", "KANAL 7 · BETRETEN VERBOTEN", new Vector3(h.center.x, -1.6f, h.yMax + 0.16f), 0.1f, Color.white, "sans", 0f, null, 180f);
+            for (int k = 0; k < 3; k++)
+                Box(t, "Rat", new Vector3(SewerX1 - 0.3f, SewerFloor + 0.05f, 3f + k * 9f), new Vector3(0.08f, 0.08f, 0.2f), "steelDark", false);
         }
 
         static void Birds(Transform parent, Vector3 center, float radius, int count)

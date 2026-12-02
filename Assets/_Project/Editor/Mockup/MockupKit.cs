@@ -141,6 +141,12 @@ namespace Friendslop.EditorTools.Mockup
             Flat("plastic", new Color(0.9f, 0.9f, 0.88f), 0.55f);
 
             // --- Glas
+            Flat("sidewalk", new Color(0.66f, 0.66f, 0.74f), 0.2f);
+            Flat("water", new Color(0.18f, 0.26f, 0.2f), 0.95f, 0f, new Color(0.02f, 0.05f, 0.03f));
+            Flat("rubble", new Color(0.55f, 0.52f, 0.48f), 0.1f);
+            Flat("graffiti", new Color(1f, 0.3f, 0.7f), 0.3f);
+            Flat("emergency", new Color(1f, 0.2f, 0.1f), 0.5f, 0f, new Color(2f, 0.2f, 0.1f));
+            Flat("carGlass", new Color(0.06f, 0.08f, 0.11f), 0.95f, 0.5f);
             Flat("glass", new Color(0.72f, 0.86f, 0.95f, 0.1f), 0.86f, 0f, null, true);
             Flat("glassTint", new Color(0.45f, 0.6f, 0.7f, 0.3f), 0.88f, 0f, null, true);
 
@@ -188,6 +194,7 @@ namespace Friendslop.EditorTools.Mockup
                 AssetDatabase.CreateAsset(mat, path);
             }
             mat.shaderKeywords = new string[0];
+            mat.enableInstancing = true; // viele gleiche Meshes (Boxen, Möbel) → weniger Draw Calls
             return mat;
         }
 
@@ -292,6 +299,35 @@ namespace Friendslop.EditorTools.Mockup
             s_Meshes[key] = mesh;
             return mesh;
         }
+
+        /// <summary>RenderTexture als Asset (für Überwachungskameras).</summary>
+        public static RenderTexture RenderTex(string name, int w, int h)
+        {
+            EnsureFolder(Root + "/Art/RenderTextures");
+            string path = $"{Root}/Art/RenderTextures/{name}.renderTexture";
+            var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(path);
+            if (rt == null)
+            {
+                rt = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32) { name = name };
+                AssetDatabase.CreateAsset(rt, path);
+            }
+            return rt;
+        }
+
+        /// <summary>Unlit-Material mit Textur (Monitore).</summary>
+        public static Material UnlitMat(string name, Texture tex)
+        {
+            string path = $"{MatDir}/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, path); }
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", new Color(0.85f, 0.95f, 0.85f));
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>Selbst erzeugtes Mesh dauerhaft speichern (sonst geht es beim Speichern von Prefab/Szene verloren).</summary>
+        public static void SaveMesh(Mesh m) => AssetDatabase.AddObjectToAsset(m, s_MeshContainer);
 
         public static GameObject Box(Transform parent, string name, Vector3 center, Vector3 size, string mat,
             bool collider = true)
@@ -527,7 +563,7 @@ namespace Friendslop.EditorTools.Mockup
             Cyl(parent, "Shade", shadePos, 0.2f, 0.18f, shadeMat, false);
             var glow = Sphere(parent, "Bulb", shadePos + Vector3.down * 0.1f, Vector3.one * 0.12f, "lampGlow").GetComponent<Renderer>();
             glow.shadowCastingMode = ShadowCastingMode.Off;
-            var l = Spot(parent, "PendantLight", shadePos + Vector3.down * 0.12f, new Vector3(90, 0, 0), color, 7f, 120f, intensity * InteriorBoost, true);
+            var l = Spot(parent, "PendantLight", shadePos + Vector3.down * 0.12f, new Vector3(90, 0, 0), color, 6f, 120f, intensity * InteriorBoost, false);
             Point(l.transform, "Fill", Vector3.zero, color, 3.5f, 0.35f * intensity);
             return (l, glow);
         }

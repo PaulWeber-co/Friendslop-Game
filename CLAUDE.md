@@ -25,10 +25,11 @@ Assets/_Project/
   Scripts/Gameplay/Interaction  Interactable-Basis (E-Taste, server-autoritativ): Tür, Loot, LootContainer,
                        AtmMachine, DeviceToggle, AlarmSystem/-Button  · Player: PlayerInteractor, PlayerInventory
   Scripts/Gameplay/Ambient      WorldClock (Server-Zeit), Ampeln, Verkehr, Vögel, Flackern, Uhren (rein optisch)
+  Scripts/Gameplay/Minigames    Minigame-Basis + 10 Minispiele, MinigameRunner (Overlay); Lotto/Rubbellos/Strom in Interaction
   Scripts/UI           HudOverlay (Platzhalter-HUD)
   Editor               ProjectSetup (Menü "Friendslop/Setup Basis-Szene"),
                        BankMockupBuilder (Menü "Friendslop/Mockup: Bank-Kreuzung bauen"),
-                       Mockup/ (Kit = Baukasten, Props, Bank, Houses, City)
+                       Mockup/ (Kit = Baukasten, Props, Cars, Bank, Houses, City)
   Prefabs, Scenes, Art, Audio, Settings
 Tools/unity-batch.sh   Batchmode-Compile-Check (`Tools/unity-batch.sh` bzw. `... setup`)
 ```

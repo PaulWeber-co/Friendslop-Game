@@ -21,6 +21,9 @@ namespace Friendslop.Player
     {
         public static PlayerController Local { get; private set; }
 
+        /// <summary>Ein Overlay (Minispiel) hat Maus und Tastatur übernommen → keine Bewegung/Kamera.</summary>
+        public static bool UiBlocked { get; set; }
+
         [Header("Referenzen")]
         [SerializeField] Transform cameraRoot;
 
@@ -31,6 +34,7 @@ namespace Friendslop.Player
         [SerializeField] float jumpHeight = 1.1f;
         [SerializeField] float gravity = -20f;
         [SerializeField] float acceleration = 12f;
+        [SerializeField] float climbSpeed = 2.6f;
 
         [Header("Ducken")]
         [SerializeField] float standHeight = 1.8f;
@@ -149,8 +153,8 @@ namespace Friendslop.Player
         {
             if (!IsSpawned || !IsOwner || m_Move == null) return;
 
-            HandleCursor();
-            bool inputBlocked = ChatManager.IsTyping || Cursor.lockState != CursorLockMode.Locked;
+            if (!UiBlocked) HandleCursor();
+            bool inputBlocked = UiBlocked || ChatManager.IsTyping || Cursor.lockState != CursorLockMode.Locked;
 
             Vector2 move = inputBlocked ? Vector2.zero : m_Move.ReadValue<Vector2>();
             Vector2 look = inputBlocked ? Vector2.zero : m_Look.ReadValue<Vector2>();
@@ -184,7 +188,15 @@ namespace Friendslop.Player
                 vertical = Mathf.Sqrt(jumpHeight * -2f * gravity);
                 m_Noise?.Emit(NoiseType.Jump, 0.6f);
             }
-            vertical += gravity * Time.deltaTime;
+            // Leiter: vorwärts = hoch, rückwärts = runter, keine Schwerkraft; Springen = loslassen
+            var ladder = Ladder.Find(transform.position + Vector3.up * 0.9f);
+            if (ladder != null && !jumpPressed)
+            {
+                vertical = move.y * climbSpeed;
+                horizontal *= 0.35f;
+                if (move.y > 0.1f) horizontal += ladder.transform.forward * 0.6f; // an die Leiter drücken
+            }
+            else vertical += gravity * Time.deltaTime;
 
             m_Velocity = new Vector3(horizontal.x, vertical, horizontal.z);
             m_Controller.Move(m_Velocity * Time.deltaTime);
@@ -226,6 +238,7 @@ namespace Friendslop.Player
 
         void HandleCursor()
         {
+            if (Time.frameCount - MinigameRunner.LastCloseFrame < 2) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !ChatManager.IsTyping)
                 SetCursorLocked(false);
             else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame

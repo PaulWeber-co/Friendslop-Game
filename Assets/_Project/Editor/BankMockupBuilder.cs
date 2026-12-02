@@ -39,6 +39,7 @@ namespace Friendslop.EditorTools
             }
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Kit.Begin();
+            Cars.Begin();
             ConfigureUrp();
             UpdatePlayerPrefab();
             City.MeasureTile();
@@ -51,6 +52,7 @@ namespace Friendslop.EditorTools
             var spaeti = SavePrefab(Houses.Spaeti(), "Spaeti_247");
             var apartment = SavePrefab(Houses.Apartment(), "Wohnung_Heinz");
             var house = SavePrefab(Houses.FamilyHouse(), "Haus_Becker");
+            var laundromat = SavePrefab(Houses.Laundromat(), "Waschsalon");
 
             SetupLighting();
             var level = new GameObject("Level").transform;
@@ -61,6 +63,7 @@ namespace Friendslop.EditorTools
             Instance(spaeti, buildings, new Vector3(-7f, y, -8f), 180f);
             Instance(apartment, buildings, new Vector3(-21f, y, -8f), 180f);
             Instance(house, buildings, new Vector3(22f, y, -10f), 180f);
+            Instance(laundromat, buildings, new Vector3(32.45f, y, 12f), 0f);
             City.Build(level);
             BuildSpawns(y);
 
@@ -77,6 +80,17 @@ namespace Friendslop.EditorTools
 
             ProjectSetup.CreateNetworkInfrastructure(playerPrefab, prefabList);
 
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            // Direkt in der Szene erzeugte NetworkObjects (z. B. Gullydeckel) bekommen ihre GlobalObjectIdHash erst,
+            // wenn die Szene einen Pfad hat → OnValidate erneut auslösen und noch einmal speichern.
+            var onValidate = typeof(NetworkObject).GetMethod("OnValidate",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            foreach (var no in Object.FindObjectsByType<NetworkObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                onValidate?.Invoke(no, null);
+                EditorUtility.SetDirty(no);
+            }
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             ProjectSetup.AddSceneToBuild(ScenePath);
