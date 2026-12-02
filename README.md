@@ -8,6 +8,19 @@ Gebaut mit Unity 6 im Semester-Projektpraktikum.
 > weiteren Gebäuden begehen, Türen knacken, Safes öffnen, Beute einsammeln und zehn Minispiele spielen.
 > Noch nicht da: Teams mit eigenen Rechten, Rundenziel/Fluchtwagen-Abgabe, Sound, Tests mit mehreren Clients.
 
+**So sieht der Prototyp aus** (echte Aufnahmen aus Unity, alle Bilder in [`docs/screenshots/`](docs/screenshots/)):
+
+| | |
+|---|---|
+| ![Kreuzung mit Stadtbank](docs/screenshots/01-kreuzung-ueberblick.png) | ![Schalterhalle](docs/screenshots/02-schalterhalle.png) |
+| Die Kreuzung mit der Stadtbank | Schalterhalle von innen |
+| ![Tresorraum](docs/screenshots/03-tresorraum.png) | ![Wachraum](docs/screenshots/04-wachraum-monitore.png) |
+| Tresor mit Schließfächern und Geldpaletten | Wachraum mit Live-Kamerabildern |
+| ![Einbruchsplan](docs/screenshots/05-fluchtwagen-einbruchsplan.png) | ![Safe knacken](docs/screenshots/09-ingame-safe-knacken.png) |
+| Fluchtwagen mit Einbruchsplan (6 Wege) | Minispiel „Safe knacken“ |
+| ![Schloss knacken](docs/screenshots/11-ingame-schloss-knacken.png) | ![Vogelperspektive](docs/screenshots/07-vogelperspektive.png) |
+| Minispiel „Schloss knacken“ an der Hintertür | Die ganze Kreuzung von oben |
+
 ---
 
 ## 0. Für Neue: in 10 Minuten zum Spielen
