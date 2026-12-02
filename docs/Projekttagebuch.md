@@ -82,3 +82,38 @@ Host läuft, 1 Client verbunden, Player gespawnt, 1 registriertes Netzwerk-Prefa
 - [x] MCP for Unity mit Claude Code testen
 - [ ] Zu zweit über Multiplayer Play Mode testen (Join per Code)
 - [ ] Vivox-Warnung beim Stoppen aufräumen (Leave vor Uninitialize)
+
+## 30.11.2026 · Paul + Claude (Claude Code über MCP for Unity) · Look-Mockup „Bank-Kreuzung“
+
+**Ziel:** Ein Gefühl dafür bekommen, wie das Spiel aussehen kann: kleine Straßenkreuzung mit begehbarer Bank
+(Schalterhalle, Kasse 1–3, Büro, Wachraum, Tresorraum mit Safe, Türen), Viertel drumherum, Beleuchtung.
+Spielidee dazu inzwischen: **Wachen gegen Räuber, 3 gegen 3 bzw. 4 gegen 4** (MaxPlayers jetzt 8).
+
+**Vorgehen**
+- Assets: Kenney City Kits (Commercial, Roads, Suburban), Furniture Kit, Car Kit – CC0, unter
+  `Assets/ThirdParty/Kenney/`. Die Bank selbst ist eigenes Modell aus Grundkörpern (passt zum Low-Poly-Stil).
+- Alles per Editor-Skript `BankMockupBuilder.cs` (Menü **Friendslop → Mockup: Bank-Kreuzung bauen**) →
+  reproduzierbar, Szene `Scenes/Bank_Kreuzung.unity`, Prefabs unter `Prefabs/Mockup/` (Bank, ATM, Safe,
+  VaultDoor, MoneyPallet, StreetLamp).
+- Look: Golden Hour (tiefe warme Sonne), prozeduraler Himmel, Nebel, Straßenlaternen + Deckenlampen als
+  Punktlichter (URP **Forward+**), SSAO, Post-Processing (Bloom, Tonemapping, Farbkorrektur, Vignette).
+- Spawns: gerade Indizes = Räuber draußen beim Fluchtwagen, ungerade = Wachen hinter dem Schalter.
+
+**Probleme & Lösungen**
+
+| # | Problem | Ursache | Lösung |
+|---|---|---|---|
+| P9 | Kenney-Modelle völlig unterschiedlich groß | City-Kits sind Miniaturen (Straßenkachel = 1 Einheit), Furniture-Kit riesig (Wand 12,9 Einheiten) | Maße per Skript gemessen, feste Faktoren: City ×8, Möbel ×0,2, Autos ×1,7 |
+| P10 | Großes braunes Rechteck vor der eigenen Kamera | Eigener Visor-Würfel liegt vor der Kamera (Bug auch in `Main`) | `PlayerController.HideOwnBody()`: eigene Renderer beim Owner nur noch als Schatten |
+| P11 | Eingangstür öffnet nicht | `OverlapSphereNonAlloc` mit 8er-Puffer war schon mit Boden/Wänden voll | `AutoDoor` prüft direkt den Abstand zu allen CharacterControllern |
+| P12 | Post-Processing wirkte nicht | URP-Kameras haben `renderPostProcessing` standardmäßig aus | `ProjectSetup.ConfigureCamera()` (PP + SMAA) für Menü- und Spielerkamera |
+| P13 | Schrift „BANK“ las sich wie „EANK“ | 3×5-Pixelfont zu schmal | 4 Pixel breite Glyphen (Buchstaben aus Würfeln, kein TMP nötig) |
+
+**Test:** Play → Host (über MCP): Spawn draußen, „1/8 Spieler“, Eingangstür öffnet sich, **0 Fehler**
+(nur 2 harmlose Metal-Hinweise „memoryless depth“).
+
+**Offen / nächste Schritte**
+- [ ] Türen server-autoritativ (abschließen, aufbrechen) statt `AutoDoor`-Platzhalter
+- [ ] Team-Zuweisung Wachen/Räuber + Team-Voice-Kanäle
+- [ ] Beute aufheben/tragen, Tresor knacken, Alarm
+- [ ] Bank als ProBuilder-Modell verfeinern (2. Stock, Dachzugang, Lüftungsschacht als Einstieg)

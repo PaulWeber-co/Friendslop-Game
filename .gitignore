@@ -143,3 +143,6 @@ crashlytics-build.properties
 
 # Lokale Claude-Einstellungen
 .claude/settings.local.json
+
+# Screenshots aus MCP for Unity
+/Captures/
