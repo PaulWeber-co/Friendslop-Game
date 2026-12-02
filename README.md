@@ -1,12 +1,52 @@
 # FriendslopGame
 
-Koop-Heist für 1–4 Spieler in First-Person, mit Proximity-Voice (Vivox) und Textchat.
-Dieses Repo enthält das Unity-Projekt mit einem lauffähigen Grundgerüst: Verbinden (LAN oder Online
-mit Join-Code), Bewegung, Voice, Chat und ein Test-Level.
+**Heist-Spiel in First-Person: Räuber gegen Wachen (3 gegen 3 bzw. 4 gegen 4), mit Proximity-Voice.**
+Wer weit weg ist, ist leiser – Absprachen, Ablenkungsmanöver und lautes Chaos gehören zum Spiel.
+Gebaut mit Unity 6 im Semester-Projektpraktikum.
+
+> **Stand: erster Prototyp (Dezember 2026).** Man kann eine komplette Straßenkreuzung mit Bank und fünf
+> weiteren Gebäuden begehen, Türen knacken, Safes öffnen, Beute einsammeln und zehn Minispiele spielen.
+> Noch nicht da: Teams mit eigenen Rechten, Rundenziel/Fluchtwagen-Abgabe, Sound, Tests mit mehreren Clients.
 
 ---
 
-## 1. Was installiert ist (MacBook, Stand 30.11.2026)
+## 0. Für Neue: in 10 Minuten zum Spielen
+
+**Was ist schon drin?**
+- **Netzwerk**: Host + bis zu 7 Mitspieler, im LAN (IP) oder online per Join-Code (Unity Relay).
+- **Proximity-Voice + Textchat** über Vivox (bis 2 m volle Lautstärke, ab 32 m stumm).
+- **Level „Bank-Kreuzung“**: Bank mit Schalterhalle, Büro, Wachraum, Tresor und Keller; dazu Café, Juwelier,
+  Späti, Waschsalon und zwei Wohnhäuser. Ampeln, Verkehr, Überwachungskameras mit Live-Bild im Wachraum.
+- **Interaktion per E** (server-autoritativ): Türen, Geldautomaten, Kassen, Safes, Schließfächer, Licht, Alarm.
+- **10 Minispiele** im Among-Us-Stil: Schloss knacken, Safe-Wählscheibe, Bohren, Kabel, Glas schneiden, PIN,
+  Sicherungen, Lüftungsgitter, Lotto 6 aus 49, Rubbellos.
+- **Sechs Wege in die Bank**: Personaltür, Hintertür, Feuerleiter → Dach, Lüftungsschacht, Gully →
+  Kanalisation → Keller, Waschsalon → Tresorwand bohren. Stromkasten legt Licht/Kameras/Alarm 90 s lahm.
+
+**Loslegen**
+1. Git LFS installieren (`git lfs install`), dann klonen:
+   `git clone https://github.com/PaulWeber-co/Friendslop-Game.git` (unter 100 MB; Unity legt beim ersten Öffnen noch einige GB `Library/` an).
+2. **Unity Hub** installieren, kostenlose Personal-Lizenz holen, Editor **6000.3.29f1** installieren
+   (Link `unityhub://6000.3.29f1/96d2fe17529c` im Browser öffnen). Details in Abschnitt 2.
+3. Hub → *Add project from disk* → geklonten Ordner wählen. Der erste Start dauert einige Minuten.
+4. `Assets/_Project/Scenes/Bank_Kreuzung.unity` öffnen → **Play** → links oben **Host (LAN)**.
+5. Zu zweit im Editor testen: Abschnitt 4 (Multiplayer Play Mode).
+
+**Steuerung**: WASD laufen · Maus umsehen · Leertaste springen · Shift sprinten · Strg/C ducken ·
+**E** benutzen (gedrückt halten bei Haltebalken) · Esc Maus freigeben / Minispiel abbrechen · Enter Chat ·
+V Push-to-Talk · P PTT an/aus · M Mikro stumm.
+
+**Wo finde ich was?**
+- Spielidee & Entscheidungen: [`docs/entscheidungen/`](docs/entscheidungen/) (ADRs), Verlauf: [`docs/Projekttagebuch.md`](docs/Projekttagebuch.md)
+- Wie wir im Team arbeiten (Git, Branches, Szenen-Owner): Abschnitt 6 und [`docs/Teamorganisation.md`](docs/Teamorganisation.md)
+- Regeln für Code (Netcode, Prefabs, Namenskonventionen): [`CLAUDE.md`](CLAUDE.md) – gilt für Menschen genauso
+- Neu in Unity/Spieleentwicklung? [`docs/Grundlagen-Spieleentwicklung.md`](docs/Grundlagen-Spieleentwicklung.md)
+
+Die Abschnitte 1–7 unten sind die ausführliche Referenz (entstanden beim Einrichten auf Pauls MacBook).
+
+---
+
+## 1. Werkzeuge & Pakete (Referenz: Pauls MacBook, Stand 30.11.2026)
 
 | Tool | Version | Wofür |
 |---|---|---|
@@ -42,10 +82,11 @@ mit Join-Code), Bewegung, Voice, Chat und ein Test-Level.
    Module anhaken: **Windows Build Support (Mono)** (für Freunde auf Windows). Mac Build Support ist beim
    Mac-Editor schon dabei; *Mac Build Support (IL2CPP)* nur, falls ihr später IL2CPP-Builds wollt.
    Alternativ im Hub: *Installs → Install Editor → Archive/LTS → 6000.3.29f1*.
-3. **Projekt öffnen**: Hub → *Projects → Add → Add project from disk* → `~/Programs/FriendslopGame`.
+3. **Projekt öffnen**: Hub → *Projects → Add → Add project from disk* → geklonten Ordner (bei Paul `~/Programs/FriendslopGame`).
    Erster Start dauert (Pakete laden, Library bauen). Falls ein Dialog zum Input System kommt
    („enable the new backends?“) → **Yes**, Editor startet neu.
-4. **Basis-Szene erzeugen**: Menü **Friendslop → Setup Basis-Szene**. Das legt an:
+4. **Basis-Szene erzeugen** (nur nötig, wenn sie fehlt – im Repo ist sie schon drin; erneutes Ausführen
+   überschreibt `Main.unity`): Menü **Friendslop → Setup Basis-Szene**. Das legt an:
    URP-Asset, Materialien, `Prefabs/Player.prefab`, `Settings/NetworkPrefabs.asset`, `Scenes/Main.unity`
    (Boden, Wände, Kisten, Rampe, Kriechtunnel, 4 Spawnpunkte, NetworkManager, GameBootstrap) und trägt
    die Szene in die Build Settings ein. Danach **Editor einmal neu starten** (Active Input Handling).
@@ -83,7 +124,7 @@ einem Unity-Cloud-Projekt verbunden sein:
 `Assets/_Project/Scenes/Main.unity` öffnen → **Play** → links oben „Host (LAN)“.
 
 Steuerung: **WASD** laufen, **Maus** umsehen, **Leertaste** springen, **Shift** sprinten, **Strg/C** ducken,
-**Esc** Maus freigeben (Klick fängt sie wieder), **Enter** Chat, **V** Push-to-Talk, **P** PTT an/aus,
+**E** benutzen, **Esc** Maus freigeben (Klick fängt sie wieder), **Enter** Chat, **V** Push-to-Talk, **P** PTT an/aus,
 **M** Mikro stumm.
 
 ### Mit zwei (bis vier) Spielern im Editor – Multiplayer Play Mode
@@ -203,15 +244,18 @@ Neu erzeugen: Menü **Friendslop → Mockup: Bank-Kreuzung bauen** (überschreib
 ## 7. Wo was liegt
 
 ```
-~/Programs/FriendslopGame/
+FriendslopGame/
   Assets/_Project/
     Scripts/Networking   NetworkBootstrap.cs (Menü Host/Join, LAN + Relay), UgsBootstrap.cs (UGS-Login)
-    Scripts/Player       PlayerController.cs, PlayerSpawnPoint.cs, MenuCamera.cs
+    Scripts/Player       PlayerController.cs, PlayerInteractor.cs (E), PlayerInventory.cs, PlayerSpawnPoint.cs, MenuCamera.cs
     Scripts/Voice        VoiceManager.cs (Vivox, Proximity, PTT, Mute)
     Scripts/Chat         ChatManager.cs (Vivox-Textchat + UI), PlayerChat.cs (Netcode-Fallback)
-    Scripts/Gameplay     NoiseEmitter.cs (Hook: Wachen hören Schritte/Stimmen – noch TODO)
+    Scripts/Gameplay     Interaction/ (Türen, Safes, Beute, Lotto …), Minigames/ (10 Minispiele), Ambient/
+                         (Ampeln, Verkehr, Kameras …), Ladder.cs, AutoDoor.cs,
+                         NoiseEmitter.cs (Hook: Wachen hören Schritte/Stimmen – noch TODO)
     Scripts/UI           HudOverlay.cs
-    Editor               ProjectSetup.cs (Menü „Friendslop/Setup Basis-Szene“)
+    Editor               ProjectSetup.cs (Menü „Friendslop/Setup Basis-Szene“),
+                         BankMockupBuilder.cs + Mockup/ (Menü „Friendslop/Mockup: Bank-Kreuzung bauen“)
     Prefabs, Scenes, Art, Audio, Settings
   Packages/manifest.json
   ProjectSettings/        (Force Text, Visible Meta Files, Unity-Version)

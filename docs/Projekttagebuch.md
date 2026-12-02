@@ -205,3 +205,26 @@ geprüft. **0 Fehler/Warnungen.** Offen: echter Tastatur-Test der Minispiele dur
 - [ ] Teams + Rechte (Wachen haben Schlüssel, Räuber nicht)
 - [ ] Sound (Alarm, Bohrer, Türen, Verkehr) · Wetter (optional)
 - [ ] Beute tragen/abgeben am Fluchtwagen, Rundenziel
+
+## 02.12.2026 · Paul + Claude · Prototyp für die Gruppe vorbereiten
+
+**Ziel (Paul):** Alles sauber auf `main`, keine offenen PRs mehr, Repo als ersten Prototypen an die Gruppe schicken.
+
+**Umgesetzt**
+- Gestapelte PRs nacheinander gemergt: #3 (Bank-Mockup) → #5 (Lebendige Kreuzung) → #7 (Minispiele, Einbruchswege).
+  Vor jedem Merge die Basis von #5/#7 auf `main` umgestellt; keine Konflikte, weil die Branches linear aufeinander aufbauten.
+  Issues #2, #4, #6 wurden dadurch automatisch geschlossen.
+- PR #1 (`docs/projektdokumentation`) geschlossen statt gemergt: Die Doku liegt auf `main` inzwischen ausführlicher
+  vor (ADRs, KI-Nutzung, Teamorganisation); ein Merge hätte diese Dateien gelöscht.
+- README: neuer Abschnitt „Für Neue“ (Stand des Prototyps, Loslegen in 5 Schritten, Steuerung, Wegweiser in `docs/`),
+  Spielbeschreibung von „Koop 1–4“ auf „Räuber gegen Wachen, 3v3/4v4“ korrigiert, Ordnerübersicht ergänzt.
+
+**Probleme & Lösungen**
+
+| # | Problem | Ursache | Lösung |
+|---|---|---|---|
+| P26 | Gestapelte PRs (#5 auf #3, #7 auf #5) | Jeder PR zeigte auf den Branch des vorherigen | Reihenfolge einhalten, nach jedem Merge Basis des nächsten PRs auf `main` setzen, Merge-Commit statt Squash (sonst Konflikte im Stapel) |
+
+**Offen**
+- [ ] Mehrspieler-Test mit 2+ Clients
+- [ ] Teams + Rechte, Rundenziel, Sound
