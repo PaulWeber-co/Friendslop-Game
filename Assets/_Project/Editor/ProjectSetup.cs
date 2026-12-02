@@ -206,7 +206,9 @@ namespace Friendslop.EditorTools
 
             root.AddComponent<NoiseEmitter>();
             root.AddComponent<PlayerChat>();
+            root.AddComponent<PlayerInventory>();
             var pc = root.AddComponent<PlayerController>();
+            root.AddComponent<PlayerInteractor>();
 
             // Sichtbarer Körper (ohne eigenen Collider – der CharacterController kollidiert)
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);

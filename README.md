@@ -184,6 +184,20 @@ Szenen lassen sich schlecht mergen. Deshalb hat jede Szene genau **eine** verant
 
 ---
 
+## Mockup „Bank-Kreuzung“ & Fremd-Assets
+
+Szene `Scenes/Bank_Kreuzung.unity` öffnen → Play → *Host (LAN)*. Räuber starten draußen beim Fluchtwagen,
+Wachen in der Bank. **E** benutzt Dinge (Türen, Geldautomat, Kassen, Safes, Beute, Licht, TV, Alarm).
+Neu erzeugen: Menü **Friendslop → Mockup: Bank-Kreuzung bauen** (überschreibt Szene und Prefabs unter
+`Prefabs/Mockup`).
+
+| Ordner | Inhalt | Lizenz |
+|---|---|---|
+| `Assets/ThirdParty/Kenney` | City-, Furniture-, Car-Kits (kenney.nl) | CC0 |
+| `Assets/ThirdParty/ambientCG` | Texturen Holz, Marmor, Fliesen, Ziegel, Putz, Teppich … (ambientcg.com) | CC0 |
+| `Assets/ThirdParty/Fonts` | Cinzel, Bebas Neue, Pacifico (Google Fonts) | SIL OFL 1.1 |
+| `Assets/TextMesh Pro` | TMP Essential Resources (Unity) | Unity Companion License |
+
 ## 7. Wo was liegt
 
 ```

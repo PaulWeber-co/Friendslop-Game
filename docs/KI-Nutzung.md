@@ -14,6 +14,7 @@ Grundlage für das KI-Verzeichnis der Hausarbeit. Eine Zeile pro nennenswertem E
 | 30.11.2026 | Paul | Claude Code | Doku-Struktur, ADRs, Überblick Spieleentwicklung | `docs/` | Paul liest |
 | 30.11.2026 | Paul | Claude Code + MCP for Unity (Editor live) | Konsolenfehler „duplicate GlobalObjectIdHash“ (Player) beheben | Default-Prefab-Liste abgeschaltet/gelöscht, `ProjectSetup.cs` angepasst; Play-Test Host (LAN): 0 Fehler | Paul hat vorher Relay/Vivox am Bildschirm getestet; Diff im Commit |
 | 30.11.2026 | Paul | Claude Code + MCP for Unity (Editor live) | Look-Mockup: Straßenkreuzung mit begehbarer Bank (Schalter, Tresor, Türen), Licht, Post-Processing | Kenney-Kits (CC0) importiert, `BankMockupBuilder.cs` erzeugt Szene `Bank_Kreuzung` + Prefabs; `AutoDoor`; Bugfix eigener Visor vor der Kamera; Play-Test Host: 0 Fehler | Paul begutachtet Szene im Editor (Wegwerf-Mockup) |
+| 30.11.2026 | Paul | Claude Code + MCP for Unity (Editor live) | Mockup ausbauen: Proportionen, 5 begehbare eingerichtete Gebäude, Interaktion per E, lebendige Welt, Lighting, Texturen | Interaktionssystem (7 Klassen), Ambient-Skripte, Builder in `Editor/Mockup/`, CC0-Texturen (ambientCG), OFL-Fonts, TMP; Bugs selbst gefunden (Mesh-Wicklung, Reflection Probes); Play-Test: 10 Interaktionen über Server ok, 0 Fehler, ~126 fps im Editor | Paul begutachtet im Editor; Mehrspieler-Test steht aus |
 
 ## Beobachtungen (für die Auswertung)
 - KI arbeitet sehr schnell bei Boilerplate (Projektstruktur, Konfiguration, Standard-Code).
