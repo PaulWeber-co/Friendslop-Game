@@ -218,9 +218,21 @@ namespace Friendslop.Voice
             var head = local.CameraRoot != null ? local.CameraRoot.gameObject : local.gameObject;
             VivoxService.Instance.Set3DPosition(head, PositionalChannel);
 
-            // TODO(Noise): Sprach-Aktivität des lokalen Spielers an den NoiseEmitter melden, z. B.
-            //   VivoxService.Instance.ActiveChannels[PositionalChannel] → Teilnehmer mit IsSelf →
-            //   AudioEnergy / SpeechDetected → local.GetComponent<NoiseEmitter>().ReportVoiceActivity(...)
+            ReportVoiceNoise(local);
+        }
+
+        /// <summary>
+        /// Sprach-Aktivität → NoiseSystem: Wachen hören, wenn der lokale Spieler redet.
+        /// AudioEnergy steigt nur beim Transmittern (Mikro stumm = Pegel 0 = kein Noise).
+        /// Der NoiseEmitter rate-limitiert selbst; hier wird nur der Pegel (0..1) durchgereicht.
+        /// </summary>
+        void ReportVoiceNoise(PlayerController local)
+        {
+            if (local.Noise == null) return;
+
+            var self = VivoxService.Instance.GetLocalParticipant(PositionalChannel);
+            float energy = self != null ? Mathf.Clamp01((float)self.AudioEnergy) : 0f;
+            local.Noise.ReportVoiceActivity(energy);
         }
 
         void HandleKeys()

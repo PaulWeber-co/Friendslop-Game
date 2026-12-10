@@ -61,37 +61,80 @@ namespace Friendslop.Gameplay
 
     /// <summary>
     /// Hook auf dem Spieler: meldet Geräusche (Schritte, Sprünge, Voice-Aktivität) an das <see cref="NoiseSystem"/>.
-    /// Aktuell nur Stub – lokal ausgelöst, noch nicht übers Netzwerk an den Server geschickt.
+    ///
+    /// Netcode: Clients schicken ihre Geräusche per ServerRpc an den Host; der Host prüft
+    /// (Netcode-Regel: Server ist die Wahrheit) Position gegen Owner + Rate-Limit pro Art
+    /// und emittiert über das <see cref="NoiseSystem"/> — dort lauschen u. a. die Wachen-KI.
     /// </summary>
     public class NoiseEmitter : NetworkBehaviour
     {
         [Tooltip("Hörweite in Metern bei Lautstärke 1.")]
         [SerializeField] float maxRadius = 20f;
 
+        /// <summary>Mindestabstand zwischen zwei Emissionen derselben Art (Spread/Flut-Schutz).</summary>
+        const float k_EmitCooldown = 0.25f;
+
+        /// <summary>Maximale Abweichung der gemeldeten Position vom Owner (Cheat-Schutz).</summary>
+        const float k_MaxPositionDrift = 10f;
+
+        /// <summary>Client-seitiger Throttle für Sprach-Pegel (VoiceManager meldet jeden Frame).</summary>
+        const float k_VoiceReportInterval = 0.2f;
+        float m_NextVoiceReport;
+
+        readonly Dictionary<NoiseType, float> m_LastEmit = new Dictionary<NoiseType, float>();
+
+        /// <summary>Öffentlicher Einstieg für alle Systeme: lokal emittieren oder an den Server reichen.</summary>
         public void Emit(NoiseType type, float loudness)
         {
-            var noise = new NoiseEvent
-            {
-                Position = transform.position,
-                Loudness = Mathf.Clamp01(loudness),
-                Radius = Mathf.Clamp01(loudness) * maxRadius,
-                Type = type,
-                SourceClientId = OwnerClientId,
-                Source = gameObject
-            };
-            // TODO(Netcode): Wachen-KI läuft auf dem Server. Owner sollte hier ein Rpc(SendTo.Server)
-            //                schicken (mit Rate-Limit), der Server ruft dann NoiseSystem.Emit auf.
-            NoiseSystem.Emit(noise);
+            loudness = Mathf.Clamp01(loudness);
+            if (loudness <= 0f) return;
+
+            if (IsServer) EmitValidated(transform.position, type, loudness);
+            else EmitServerRpc(transform.position, type, loudness);
         }
 
         /// <summary>
-        /// TODO(Voice): Vom VoiceManager aufrufen, wenn Vivox Sprache beim lokalen Spieler erkennt
-        /// (VivoxParticipant.SpeechDetected / AudioEnergy) – so hören Wachen, wenn ihr redet.
+        /// Vom VoiceManager aufrufen, wenn Vivox Sprache beim lokalen Spieler erkennt
+        /// (VivoxParticipant.AudioEnergy 0..1). Pegel &lt;= 0.05 gilt als Stille und wird ignoriert.
+        /// Der Aufrufer meldet jeden Frame; hier bremst ein Throttle auf max. 5 Hz.
         /// </summary>
         public void ReportVoiceActivity(float audioEnergy01)
         {
             if (audioEnergy01 <= 0.05f) return;
+            if (Time.unscaledTime < m_NextVoiceReport) return;
+            m_NextVoiceReport = Time.unscaledTime + k_VoiceReportInterval;
             Emit(NoiseType.Voice, audioEnergy01);
+        }
+
+        [ServerRpc(RequireOwnership = false)]
+        void EmitServerRpc(Vector3 position, NoiseType type, float loudness)
+        {
+            // Server-Prüfung: Position darf nicht allzu weit vom Owner wegliegen (Spam-Schutz).
+            if ((position - transform.position).sqrMagnitude > k_MaxPositionDrift * k_MaxPositionDrift)
+                position = transform.position;
+
+            EmitValidated(position, type, loudness);
+        }
+
+        void EmitValidated(Vector3 position, NoiseType type, float loudness)
+        {
+            loudness = Mathf.Clamp01(loudness);
+            if (loudness <= 0f) return;
+
+            // Rate-Limit pro Art: Sprach-Polling (10 Hz) und schnelle Schritte fluten nicht die KI.
+            if (m_LastEmit.TryGetValue(type, out var last) && Time.time - last < k_EmitCooldown) return;
+            m_LastEmit[type] = Time.time;
+
+            var noise = new NoiseEvent
+            {
+                Position = position,
+                Loudness = loudness,
+                Radius = loudness * maxRadius,
+                Type = type,
+                SourceClientId = OwnerClientId,
+                Source = gameObject
+            };
+            NoiseSystem.Emit(noise);
         }
     }
 }

@@ -51,6 +51,8 @@ namespace Friendslop.Player
         public bool IsSprinting { get; private set; }
         public bool IsCrouching { get; private set; }
         public Vector3 Velocity => m_Velocity;
+        /// <summary>Geräusch-Hook für andere Systeme (z. B. VoiceManager → Sprach-Pegel).</summary>
+        public NoiseEmitter Noise => m_Noise;
 
         CharacterController m_Controller;
         NetworkTransform m_NetTransform;
