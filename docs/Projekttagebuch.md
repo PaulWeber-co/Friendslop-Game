@@ -246,6 +246,13 @@ Team-System (Räuber/Wache) und Rundenleitung mit Gewinnbedingungen.
   (`CurrentTeam` statt defunktem `team.Team`).
 - Fix: `VivoxService`-Ambiguität in `VoiceManager` (eigene Klasse vs. `Unity.Services.Vivox.VivoxService`,
   CS0104) per Using-Alias behoben.
+- KI-Wachen (`AiGuard` + `AiGuardDirector`): server-authoritative NPC-Wachen, rein zur Laufzeit
+  gespawnt (kein Scene-Prefab nötig — Editor bleibt eingefroren). Zustände Patrouille (Wegpunkte im
+  Ring), Untersuchung (horcht ans `NoiseSystem`: Fußtritte, Reden, Alarm), Verfolgung (Sichtkegel +
+  Sichtray gegen Wände, Sichtverlust → letzte bekannte Position) und Fangen (Alarm an →
+  `RoundManager`-Siegbedingung „Alarm > 45 s", Räuber wird an seinen Spawnpoint teleportiert,
+  12 s Cooldown). `PlayerController.All`-Registry für die Zielsuche; Director-Konfiguration
+  (Anzahl, Zentrum, Radien) am NetworkObject justierbar. Standalone-Compile-Check: 0 Fehler.
 
 **Probleme & Lösungen**
 
@@ -255,6 +262,7 @@ Team-System (Räuber/Wache) und Rundenleitung mit Gewinnbedingungen.
 | P28 | `VivoxService`-Ambiguität (CS0104) unbemerkt committed | Letzter Editor-Build war 30.11., Voice-Code vom 10.12. war nie kompiliert | Alias `using VivoxService = Friendslop.Networking.VivoxService;`; Compile-Check deckt solche Fälle ab |
 
 **Offen**
-- [ ] Editor entlasten/neu starten und alles im Play-Test verifizieren (Teams, Runden, Voice, Sound)
-- [ ] KI-Wachen (Branch-Name, letzter Punkt): Patrouillen + Misstrauens-Logik auf NoiseSystem-Hooks
+- [ ] Editor entlasten/neu starten und alles im Play-Test verifizieren (Teams, Runden, Voice, Sound, KI-Wachen)
+- [x] KI-Wachen: Patrouillen + Geräusch-Logik auf NoiseSystem-Hooks (10.12., `AiGuard`/`AiGuardDirector`)
+- [ ] KI-Wachen Balancing im Play-Test (Sichtweite, Fang-Cooldown, Patrouillen-Radius an Bank-Layout anpassen)
 - [ ] Mehrspieler-Test mit 2+ Clients (offen seit 02.12.)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Friendslop.Chat;
 using Friendslop.Gameplay;
 using Unity.Netcode;
@@ -54,6 +55,9 @@ namespace Friendslop.Player
         /// <summary>Geräusch-Hook für andere Systeme (z. B. VoiceManager → Sprach-Pegel).</summary>
         public NoiseEmitter Noise => m_Noise;
 
+        /// <summary>Alle lebenden Spieler-Controller (alle Rechner, Server + Clients).</summary>
+        public static readonly List<PlayerController> All = new List<PlayerController>();
+
         CharacterController m_Controller;
         NetworkTransform m_NetTransform;
         NoiseEmitter m_Noise;
@@ -75,6 +79,7 @@ namespace Friendslop.Player
 
         public override void OnNetworkSpawn()
         {
+            if (!All.Contains(this)) All.Add(this);
             SetCameraActive(IsOwner);
             if (!IsOwner) return;
 
@@ -88,6 +93,7 @@ namespace Friendslop.Player
 
         public override void OnNetworkDespawn()
         {
+            All.Remove(this);
             if (!IsOwner) return;
             DisposeInput();
             if (Local == this) Local = null;

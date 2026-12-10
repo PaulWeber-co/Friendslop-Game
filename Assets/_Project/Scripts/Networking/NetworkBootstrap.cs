@@ -165,6 +165,7 @@ namespace Friendslop.Networking
         {
             if (clientId == Net.LocalClientId) FireMatchStarted();
             MaybeSpawnRoundManager();
+            MaybeSpawnAiDirector();
         }
 
         bool m_RoundSpawned;
@@ -176,6 +177,19 @@ namespace Friendslop.Networking
             m_RoundSpawned = true;
             var go = new GameObject("RoundManager");
             go.AddComponent<Friendslop.Gameplay.RoundManager>();
+            var netObj = go.AddComponent<NetworkObject>();
+            netObj.Spawn(true);
+        }
+
+        bool m_DirectorSpawned;
+
+        /// <summary>Der Server legt den KI-Wachen-Director an (spawned die Wachen zur Laufzeit).</summary>
+        void MaybeSpawnAiDirector()
+        {
+            if (m_DirectorSpawned || Net == null || !Net.IsServer) return;
+            m_DirectorSpawned = true;
+            var go = new GameObject("AiGuardDirector");
+            go.AddComponent<Friendslop.Gameplay.AiGuardDirector>();
             var netObj = go.AddComponent<NetworkObject>();
             netObj.Spawn(true);
         }
