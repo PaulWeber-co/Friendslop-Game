@@ -6,6 +6,8 @@ using Friendslop.Player;
 using Unity.Services.Vivox;
 using UnityEngine;
 using UnityEngine.InputSystem;
+// Eigene Klasse darf nicht mit Unity.Services.Vivox.VivoxService kollidieren
+using VivoxService = Friendslop.Networking.VivoxService;
 
 namespace Friendslop.Voice
 {

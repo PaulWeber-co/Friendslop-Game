@@ -56,7 +56,7 @@ namespace Friendslop.Gameplay
                 m_TimeLeft.Value = roundSeconds;
                 m_EndReason.Value = "";
             }
-            m_Alarm = FindObjectOfType<AlarmSystem>();
+            m_Alarm = FindFirstObjectByType<AlarmSystem>();
         }
 
         public override void OnNetworkDespawn()
