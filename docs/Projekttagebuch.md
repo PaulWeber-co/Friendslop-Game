@@ -228,3 +228,41 @@ geprüft. **0 Fehler/Warnungen.** Offen: echter Tastatur-Test der Minispiele dur
 **Offen**
 - [ ] Mehrspieler-Test mit 2+ Clients
 - [ ] Teams + Rechte, Rundenziel, Sound
+
+## 10.12.2026 · Paul + Hermes · Sound, Voice, Teams und Rundenziele
+
+**Ziel (Paul):** Feature-Branch `feature/9-sound-teams-ki-wachen`: Sound-Integration, Vivox-Voice,
+Team-System (Räuber/Wache) und Rundenleitung mit Gewinnbedingungen.
+
+**Umgesetzt**
+- `AudioManager` (Sound-IDs + Pooling) und 293 Kenney-CC0-Clips importiert; Zuordnung Sounds ↔ IDs.
+- Vivox-Integration: Proximity-Voice (`{match}_pos`) + Textkanal (`{match}_txt`); Sprachpegel
+  fließen ans NoiseSystem (reden macht Lärm).
+- Team-System: `PlayerTeam` (Räuber/Wache) als NetworkVariable, Interaktions-Rechte
+  (z. B. Tresor nur für Räuber).
+- Rundenleitung `RoundManager` (server-authoritativ, NetworkObject): Runde startet ab 2 Spielern;
+  Räuber gewinnen bei 10.000 € Team-Beute, Wachen bei Zeitablauf oder >45 s ununterbrochen aktivem Alarm.
+  HUD: Timer + Beute-Balken oben Mitte, Endergebnis mit Grund; Team-Label im HUD repariert
+  (`CurrentTeam` statt defunktem `team.Team`).
+- Fix: `VivoxService`-Ambiguität in `VoiceManager` (eigene Klasse vs. `Unity.Services.Vivox.VivoxService`,
+  CS0104) per Using-Alias behoben.
+- KI-Wachen (`AiGuard` + `AiGuardDirector`): server-authoritative NPC-Wachen, rein zur Laufzeit
+  gespawnt (kein Scene-Prefab nötig — Editor bleibt eingefroren). Zustände Patrouille (Wegpunkte im
+  Ring), Untersuchung (horcht ans `NoiseSystem`: Fußtritte, Reden, Alarm), Verfolgung (Sichtkegel +
+  Sichtray gegen Wände, Sichtverlust → letzte bekannte Position) und Fangen (Alarm an →
+  `RoundManager`-Siegbedingung „Alarm > 45 s", Räuber wird an seinen Spawnpoint teleportiert,
+  12 s Cooldown). `PlayerController.All`-Registry für die Zielsuche; Director-Konfiguration
+  (Anzahl, Zentrum, Radien) am NetworkObject justierbar. Standalone-Compile-Check: 0 Fehler.
+
+**Probleme & Lösungen**
+
+| # | Problem | Ursache | Lösung |
+|---|---|---|---|
+| P27 | Unity-Editor seit >24 h eingefroren (347 % CPU, kein MCP, Batch-Modus startet nicht) | Editor-Hang; hält Projekt-Lizenz und -Lock | Code-Verifikation ohne Editor: Standalone-Compile-Check mit Unitys eigenem Roslyn (`csc.dll` + `NetCoreRuntime/dotnet`) gegen `Library/ScriptAssemblies` — alle 42 Runtime-Skripte kompilieren sauber. Editor-Neustart durch Paul steht aus. |
+| P28 | `VivoxService`-Ambiguität (CS0104) unbemerkt committed | Letzter Editor-Build war 30.11., Voice-Code vom 10.12. war nie kompiliert | Alias `using VivoxService = Friendslop.Networking.VivoxService;`; Compile-Check deckt solche Fälle ab |
+
+**Offen**
+- [ ] Editor entlasten/neu starten und alles im Play-Test verifizieren (Teams, Runden, Voice, Sound, KI-Wachen)
+- [x] KI-Wachen: Patrouillen + Geräusch-Logik auf NoiseSystem-Hooks (10.12., `AiGuard`/`AiGuardDirector`)
+- [ ] KI-Wachen Balancing im Play-Test (Sichtweite, Fang-Cooldown, Patrouillen-Radius an Bank-Layout anpassen)
+- [ ] Mehrspieler-Test mit 2+ Clients (offen seit 02.12.)

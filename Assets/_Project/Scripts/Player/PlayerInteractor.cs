@@ -62,7 +62,7 @@ namespace Friendslop.Player
             Focus = FindFocus();
             if (Focus != previous) { HoldProgress = 0f; m_WaitForRelease = m_Use.IsPressed(); }
 
-            if (ChatManager.IsTyping || Focus == null || !Focus.IsAvailable)
+            if (ChatManager.IsTyping || Focus == null || !Focus.IsAvailable || !Focus.CanInteract(NetworkObject))
             {
                 HoldProgress = 0f;
                 return;
@@ -74,12 +74,13 @@ namespace Friendslop.Player
                 return;
             }
 
-            // Minispiel statt Gedrückthalten
-            if (Focus.Minigame != MinigameType.None)
+            // Minispiel statt Gedrückthalten (Wachen mit Schlüssel überspringen es)
+            MinigameType mg = Focus.MinigameFor(NetworkObject);
+            if (mg != MinigameType.None)
             {
                 if (m_Use.WasPressedThisFrame())
                 {
-                    var game = Minigame.Create(Focus.Minigame, Focus.Difficulty, Focus.name + " " + Focus.DisplayName);
+                    var game = Minigame.Create(mg, Focus.Difficulty, Focus.name + " " + Focus.DisplayName);
                     MinigameRunner.Local?.Open(Focus, game);
                 }
                 return;

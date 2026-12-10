@@ -1,6 +1,8 @@
 using System.IO;
 using System.Reflection;
+using Friendslop.Audio;
 using Friendslop.Chat;
+using Friendslop.Editor;
 using Friendslop.Gameplay;
 using Friendslop.Networking;
 using Friendslop.Player;
@@ -361,6 +363,10 @@ namespace Friendslop.EditorTools
             boot.AddComponent<VoiceManager>();
             boot.AddComponent<ChatManager>();
             boot.AddComponent<HudOverlay>();
+
+            // Audio: AudioManager registrieren und die Kenney-CC0-Clips direkt zuordnen.
+            var audio = boot.AddComponent<AudioManager>();
+            AudioClipLibrary.Assign(audio);
         }
 
         /// <summary>URP-Kameraeinstellungen: Post-Processing an, SMAA.</summary>
