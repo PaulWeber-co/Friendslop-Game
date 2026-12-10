@@ -13,6 +13,8 @@ namespace Friendslop.Gameplay
         [Tooltip("Öffnungswinkel um die Y-Achse des Scharniers (Vorzeichen = Richtung).")]
         [SerializeField] float openAngle = 95f;
         [SerializeField] bool startLocked;
+        [Tooltip("Wachen haben den Schlüssel: öffnen sofort ohne Minispiel. Räuber müssen knacken (laut!).")]
+        [SerializeField] bool guardKey;
         [SerializeField] float lockpickTime = 3f;
         [SerializeField] float speed = 2.5f;
         [Tooltip("Tür schwingt immer vom Spieler weg (wie in den meisten Spielen). Aus = feste Richtung.")]
@@ -36,6 +38,16 @@ namespace Friendslop.Gameplay
         public override string Prompt => IsLocked
             ? $"{displayName}: abgeschlossen – {(Minigame == MinigameType.Drill ? "aufbohren" : "Schloss knacken")}"
             : (IsOpen ? $"{displayName} schließen" : $"{displayName} öffnen");
+
+        // Wachen mit Schlüssel: kein Minispiel, Tür sofort auf.
+        bool GuardHasKey(NetworkObject player) =>
+            guardKey && Friendslop.Teams.PlayerTeam.GetTeam(player) == Friendslop.Teams.Team.Guard;
+
+        public override MinigameType MinigameFor(NetworkObject player) =>
+            IsLocked && GuardHasKey(player) ? MinigameType.None : Minigame;
+
+        public override string PromptFor(NetworkObject player) =>
+            IsLocked && GuardHasKey(player) ? $"{displayName} mit Schlüssel öffnen" : Prompt;
 
         void Awake()
         {

@@ -11,6 +11,12 @@ namespace Friendslop.Gameplay
 
         public override bool IsAvailable => alarm != null && (!alarm.IsActive || canReset);
 
+        // Stiller Alarm = Wach-Ausrüstung: auslösen UND zurücksetzen nur für Wachen.
+        public override bool CanInteract(NetworkObject player) =>
+            player == null || Friendslop.Teams.PlayerTeam.GetTeam(player) == Friendslop.Teams.Team.Guard;
+
+        public override string PermissionDeniedPrompt => "Stiller Alarm – nur für Wachen";
+
         public override string Prompt
         {
             get

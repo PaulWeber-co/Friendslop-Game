@@ -45,6 +45,21 @@ namespace Friendslop.Gameplay
         /// <summary>Clientseitige Vorschau, ob gerade benutzbar (Server prüft erneut).</summary>
         public virtual bool IsAvailable => true;
 
+        /// <summary>
+        /// Server-seitige Berechtigungsprüfung (Team, Schlüssel …). Der Client ruft es für die
+        /// Prompt-Vorschau auf, der Server prüft in <see cref="InteractRpc"/> erneut.
+        /// </summary>
+        public virtual bool CanInteract(NetworkObject player) => true;
+
+        /// <summary>Text, wenn <see cref="CanInteract"/> false ist (leer = generischer Hinweis).</summary>
+        public virtual string PermissionDeniedPrompt => "";
+
+        /// <summary>Minispiel für einen konkreten Spieler (z. B. Wache mit Schlüssel = keines).</summary>
+        public virtual MinigameType MinigameFor(NetworkObject player) => Minigame;
+
+        /// <summary>Prompt für einen konkreten Spieler (Wache mit Schlüssel sieht "öffnen").</summary>
+        public virtual string PromptFor(NetworkObject player) => Prompt;
+
         /// <summary>Wird vom lokalen Spieler aufgerufen, nachdem E gedrückt bzw. lange genug gehalten wurde.</summary>
         public void RequestInteract()
         {
@@ -62,6 +77,7 @@ namespace Friendslop.Gameplay
             var closest = ClosestPoint(player.transform.position + Vector3.up);
             if (Vector3.Distance(player.transform.position + Vector3.up, closest) > k_MaxServerDistance) return;
             if (!IsAvailable) return;
+            if (!CanInteract(player)) return;
             OnInteractServer(sender, player);
         }
 

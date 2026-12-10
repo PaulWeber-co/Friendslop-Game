@@ -68,6 +68,9 @@ namespace Friendslop.Player
             m_NetTransform = GetComponent<NetworkTransform>();
             m_Noise = GetComponent<NoiseEmitter>();
             if (cameraRoot == null) cameraRoot = transform.Find("CameraRoot");
+            // Team-Komponente sicherstellen, bevor das Object gespawnt wird (Server weist Team zu).
+            if (GetComponent<Friendslop.Teams.PlayerTeam>() == null)
+                gameObject.AddComponent<Friendslop.Teams.PlayerTeam>();
         }
 
         public override void OnNetworkSpawn()

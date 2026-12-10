@@ -43,7 +43,7 @@ namespace Friendslop.UI
             DrawLoot();
         }
 
-        GUIStyle m_PromptStyle, m_CashStyle;
+        GUIStyle m_PromptStyle, m_CashStyle, m_TeamStyle;
         Texture2D m_White;
 
         void DrawInteraction(float cx, float cy)
@@ -57,10 +57,23 @@ namespace Friendslop.UI
             m_White ??= Texture2D.whiteTexture;
 
             var focus = it.Focus;
-            bool game = focus.Minigame != MinigameType.None;
+            var playerNetObj = PlayerController.Local != null ? PlayerController.Local.NetworkObject : null;
+            bool allowed = focus.CanInteract(playerNetObj);
+            MinigameType mg = focus.MinigameFor(playerNetObj);
+            string prompt = allowed ? focus.PromptFor(playerNetObj) : focus.Prompt;
+            bool game = mg != MinigameType.None;
             bool hold = !game && focus.HoldTime > 0f;
             string key = game ? "[E] ▶" : hold ? "[E halten]" : "[E]";
-            string text = focus.IsAvailable ? $"<color=#ffd75e>{key}</color>  {focus.Prompt}" : $"<color=#ffffff99>{focus.Prompt}</color>";
+            string text;
+            if (!allowed)
+            {
+                string why = string.IsNullOrEmpty(focus.PermissionDeniedPrompt) ? prompt : focus.PermissionDeniedPrompt;
+                text = $"<color=#ffffff99>🔒 {why}</color>";
+            }
+            else
+            {
+                text = focus.IsAvailable ? $"<color=#ffd75e>{key}</color>  {prompt}" : $"<color=#ffffff99>{prompt}</color>";
+            }
 
             var r = new Rect(cx - 300, cy + 26, 600, 28);
             // Schatten für Lesbarkeit auf hellen Wänden
@@ -88,6 +101,19 @@ namespace Friendslop.UI
             var inv = local != null ? local.GetComponent<PlayerInventory>() : null;
             if (inv == null) return;
             m_CashStyle ??= new GUIStyle(GUI.skin.label) { richText = true, fontSize = 20, fontStyle = FontStyle.Bold };
+
+            // Team-Badge über der Beute-Anzeige
+            var team = local.GetComponent<Friendslop.Teams.PlayerTeam>();
+            if (team != null)
+            {
+                m_TeamStyle ??= new GUIStyle(GUI.skin.label) { richText = true, fontSize = 14, fontStyle = FontStyle.Bold };
+                string hex = UnityTools.ColorToHex(team.Team.Color());
+                string hint = team.IsThief ? "Beute einsammeln & abliefern" : "Alarm stoppen & Türen halten";
+                GUI.Label(new Rect(16, Screen.height - 66, 460, 22),
+                    $"<color=#{hex}>Team {team.Team.DisplayName()}</color> <size=11><color=#ffffff88>({hint})</color></size>",
+                    m_TeamStyle);
+            }
+
             float y = Screen.height - 44;
             GUI.Label(new Rect(16, y, 400, 30), $"<color=#9be27a>$ {inv.Cash:N0}</color>  <size=13><color=#ffffff88>Beute · {inv.ItemCount} Teile</color></size>", m_CashStyle);
             float age = Time.time - inv.LastDeltaTime;
