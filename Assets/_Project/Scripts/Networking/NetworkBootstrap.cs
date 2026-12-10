@@ -164,6 +164,20 @@ namespace Friendslop.Networking
         void OnClientConnected(ulong clientId)
         {
             if (clientId == Net.LocalClientId) FireMatchStarted();
+            MaybeSpawnRoundManager();
+        }
+
+        bool m_RoundSpawned;
+
+        /// <summary>Der Server legt die Rundenleitung (Netzwerk-Objekt) an, sobald jemand connected.</summary>
+        void MaybeSpawnRoundManager()
+        {
+            if (m_RoundSpawned || Net == null || !Net.IsServer) return;
+            m_RoundSpawned = true;
+            var go = new GameObject("RoundManager");
+            go.AddComponent<Friendslop.Gameplay.RoundManager>();
+            var netObj = go.AddComponent<NetworkObject>();
+            netObj.Spawn(true);
         }
 
         void OnClientStopped(bool wasHost)
