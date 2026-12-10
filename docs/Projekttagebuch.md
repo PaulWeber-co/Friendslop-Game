@@ -262,7 +262,33 @@ Team-System (Räuber/Wache) und Rundenleitung mit Gewinnbedingungen.
 | P28 | `VivoxService`-Ambiguität (CS0104) unbemerkt committed | Letzter Editor-Build war 30.11., Voice-Code vom 10.12. war nie kompiliert | Alias `using VivoxService = Friendslop.Networking.VivoxService;`; Compile-Check deckt solche Fälle ab |
 
 **Offen**
-- [ ] Editor entlasten/neu starten und alles im Play-Test verifizieren (Teams, Runden, Voice, Sound, KI-Wachen)
+- [ ] Alles im Play-Test verifizieren (Teams, Runden, Voice, Sound, KI-Wachen)
 - [x] KI-Wachen: Patrouillen + Geräusch-Logik auf NoiseSystem-Hooks (10.12., `AiGuard`/`AiGuardDirector`)
 - [ ] KI-Wachen Balancing im Play-Test (Sichtweite, Fang-Cooldown, Patrouillen-Radius an Bank-Layout anpassen)
 - [ ] Mehrspieler-Test mit 2+ Clients (offen seit 02.12.)
+
+---
+
+## 10.12.2026 (Abend) · Paul + Claude (Claude Code) · Unity-Hang beim Asset-Import behoben
+
+**Problem:** Unity blieb bei „Initial Asset Database Refresh" hängen (GUI wie Batchmode, auch mit
+komplett neu gebautem `Library/`). Der Task-Manager meldete „Unity reagiert nicht".
+
+**Diagnose (Bisect):**
+1. `Library/` komplett gelöscht → Hang blieb → nicht am Cache gelegen.
+2. Headless-Compile-Check (`Tools/unity-batch.sh` mit Watchdog) reproduzierte den Hang ebenfalls.
+3. Assets-Packs einzeln raus/rein verschoben: `impact-sounds` und `interface-sounds` allein = OK,
+   `digital-audio` allein = HANG. Eingegrenzt auf den Kenney-Audio-Pack aus Commit `a5d3582`.
+4. Innerhalb des Packs: die Ordner von Kenney (Zip von 2017) hatten **schreibgeschützte Rechte
+   (`dr-xr-xr-x`)** — u. a. `digital-audio/Audio`.
+
+**Lösung:** `chmod -R u+w Assets/ThirdParty/Kenney/Audio` + kompletter Rebuild von `Library/`.
+Danach: Alle drei Packs im Projekt, `Tools/unity-batch.sh` läuft durch (Exit 0, keine Compile-Fehler).
+Alle 293 `.ogg`-Dateien sind vollständig im Arbeitsbaum (zustand vorher: gelöscht).
+
+**Nebenbefund:** In den heutigen Commits fehlten die `.meta`-Dateien zu den neuen `.cs`/`.ogg`-Assets
+(322 untracked). Unity hat sie beim Import erzeugt; werden jetzt nachcommittet (Projektregel:
+Meta-Dateien immer mitcommitten).
+
+**Offen**
+- [ ] Play-Test im Editor (Hang ist weg, Editor lässt sich wieder öffnen)
